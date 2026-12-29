@@ -4,6 +4,8 @@ Interaktivní 3D model města **Vlašim** (střední Čechy) běžící v prohl�
 postavený na otevřených datech a tvořený cestou „vibe codingu“ (iterativní vývoj
 s AI asistentem).
 
+**Živá verze:** <https://matrag01qw.github.io/vlasim3d/>
+
 ## Cíl
 
 Vytvořit geograficky věrný, prozkoumatelný 3D model města: terén podle dat ČÚZK,
@@ -34,6 +36,20 @@ Aktuálně je dokončena fáze 0 (rozhodnutí o technologii: three.js + Vite +
 TypeScript) a připravuje se prototyp 500 × 500 m kolem zámku (fáze 1a).
 Datový pipeline teprve vznikne – postup je sledován v checklistech
 v `docs/02-plan-vyvoje.md`.
+
+## Vývoj a nasazení
+
+```
+npm install
+npm run dev      # vývojový server: http://localhost:5173/vlasim3d/
+npm run build    # produkční build do dist/
+```
+
+Každý push do větve `main` automaticky sestaví projekt a nasadí ho na GitHub
+Pages (workflow [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)).
+Aplikace běží pod podadresářem `/vlasim3d/` (`base` ve `vite.config.ts`),
+cesty k souborům v `public/` je proto potřeba skládat přes
+`import.meta.env.BASE_URL`.
 
 ## Struktura
 
