@@ -12,7 +12,8 @@ viditelného pokroku).
 
 - [x] Založit adresář `docs` a sepsat cíl + plán (tento dokument).
 - [ ] Rozhodnout technologickou volbu (viz [03 – Technologie](03-technologie.md)):
-      předvolba **three.js + Vite + TypeScript**.
+      předvolba **three.js + Vite + TypeScript** + offline pipeline s GDAL/PDAL;
+      kotvou je souřadnicový systém EPSG:5514 (S-JTSK).
 - [ ] Inicializovat projekt: `npm create vite@latest vlasim-3d -- --template vanilla-ts`.
 - [ ] Nastavit strukturu adresářů:
   ```
@@ -25,43 +26,67 @@ viditelného pokroku).
 - [ ] **Výstup:** prázdná scéna three.js s orbit kamerou a oblohou, spuštění
       `npm run dev` funguje.
 
+## Fáze 1a – Prototyp 500 × 500 m kolem zámku (2–3 dny) ⭐
+
+**Cíl:** ověřit nejtěžší technická rizika na malé oblasti, než vznikne
+architektura celého města (viz [03 – Technologie](03-technologie.md),
+sekce „První implementační krok“).
+
+- [ ] Inicializovat Vite + TS skořápku s three.js scénou a orbit kamerou.
+- [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → PDAL → DEM GeoTIFF (EPSG:5514)
+      → mesh terénu v lokálním ROS.
+- [ ] Výřez OSM budov (pozor: i budovy zadané jako **multipolygon relace**)
+      → extruse v klientovi; základna budovy v nejnižším bodě terénu pod půdorysem.
+- [ ] Výřez ortofota ČÚZK (~1 m/px, offline stažení) → textura terénu.
+- [ ] Ověřit: žádné ~100 m posunuty mezi OSM a ČÚZK vrstvami (převod přes GDAL
+      s towgs84), rotace severu sítě (~8°) vs. zeměpisný sever, kolmé stěny
+      budov, budovy „sedí“ na terénu i na ortofotu.
+- [ ] **Výstup:** malá, ale geodeticky věrná scéna; rozhodnutí o CRS a pipeline
+      potvrzena nebo opravena.
+
 ## Fáze 1 – Datový pipeline: OpenStreetMap (3–5 dní)
 
-**Cíl:** automatizovaně stáhnout a zpracovat data OSM pro Vlašim.
+**Cíl:** automatizovaně stáhnout a zpracovat data OSM pro celé město.
 
 - [ ] Definovat bounding box / polygon města Vlašim (přes Nominatim / Overpass).
-- [ ] Stažení přes **Overpass API** (`tools/fetch-osm.sh` nebo Node skript):
-      budovy, cesty, vodstvo, zeleně, POI (obchody/sluzby).
-- [ ] Zpracování do GeoJSONu (`tools/osm-to-geojson.*`), normalizace souřadnic
-      na lokální ROS (střed = Žižkovo náměstí), generalizace.
-- [ ] Odhady výšek budov: `height` → `levels × 3 m` → odhad podle typu/plochy.
-- [ ] Uložení zpracované datasetu do `/public/data/vlasim.geojson` (+ verze, datum).
+- [ ] Stažení přes **Overpass API** přímo HTTP dotazem z TS skriptu
+      (`tools/fetch-osm.ts`): budovy (way i relace/multipolygony!), cesty,
+      vodstvo, zeleň, POI (obchody/sluzby) – viz opravený dotaz v doc 04.
+- [ ] Zpracování do GeoJSONu (`tools/osm-to-geojson.ts`): převod WGS84 →
+      EPSG:5514 → lokální ROS (střed = Žižkovo náměstí) přes GDAL, generalizace.
+- [ ] Výšky budov: primárně z DMP OK (povrch − terén nad půdorysem); fallback
+      `height` → `levels × 3 m` → odhad podle typu/plochy; volitelně podlaží z RÚIAN.
+- [ ] Uložení zpracovaného datasetu do `/public/data/` (+ verze, datum, metadata).
 - [ ] **Výstup:** v konzoli viditelné počty prvků; data připravená k vykreslení.
 
-## Fáze 2 – Terén (DMT) a ortofoto z ČÚZK (3–5 dní)
+## Fáze 2 – Terén (DMR 5G) a ortofoto z ČÚZK (3–5 dní)
 
-**Cíl:** reliéf krajiny odpovídající realitě.
+**Cíl:** reliéf krajiny odpovídající realitě (rozšíření prototypu z Fáze 1a
+na celé město).
 
-- [ ] Zjistit dostupnost DMT/CHM a ortofota ČÚZK pro lokalitu (WMS/WFS služba,
-      případně stažení dlaždic); fallback: Sentinel-2 DEM / Mapzen.
-- [ ] Vygenerovat výškovou dlaždici (DEM) a převést na mesh terénu
-      (`tools/dem-to-mesh.*`), event. heightmap texturu.
-- [ ] Umístit terén do scény; barevně rozlišit vodu, zeleň, zástavbu.
-- [ ] Volitelně: ortofoto jako texturová vrstva terénu (přepínač „realistický /
-      stylizovaný“ režim).
-- [ ] **Výstup:** brzy viditelný ostroh se zámkem nad Blanicí, údolí Blanice,
-      zámecký park.
+- [ ] Stáhnout DMR 5G (LAZ, S-JTSK) pro bbox města; zpracovat přes **PDAL**
+      → DEM rastr (mřížka 5–10 m); fallback: Copernicus DEM GLO-30.
+- [ ] Převést DEM na mesh terénu (`tools/dem-to-mesh.ts`).
+- [ ] Silnice, vodu a zeleň pro v1 vykreslit **do textury terénu**
+      (rastrová kompozice) – odpadne z-fighting a propadání do svahu.
+- [ ] Ortofoto ČÚZK (~1 m/px pro město, ~20 cm/px jen výřez centra) jako
+      přepínač „realistický / stylizovaný“ režim.
+- [ ] **Výstup:** ostroh se zámkem nad Blanicí, údolí Blanice, zámecký park –
+      terén sedí s daty z Fáze 1.
 
 ## Fáze 3 – Budovy a ulice ve 3D (4–6 dní)
 
 **Cíl:** město vypadá jako město.
 
-- [ ] Vytvořit 3D geometrii budov z obrysů + výšek (ExtrudeGeometry / instancované
-      kvádry; šikmé střechy tam, kde `building:levels`/typ dovoluje).
+- [ ] Vytvořit 3D geometrii budov z obrysů + výšek (ExtrudeGeometry; šikmé
+      střechy stylizovaně tam, kde `building:levels`/typ dovoluje).
 - [ ] Materiály a barvy podle funkce budovy (bydlení, občanská vybavenost,
       průmysl, hrad/zámek).
-- [ ] Vykreslit silnice a chodníky (šířka podle třídy, mosty, křižovatky).
-- [ ] Výkon: sloučení do batches / instancing, LOD, dlaždicování větších oblastí.
+- [ ] Silnice/chodníky: v1 jako součást textury terénu; samostatné 3D pásky
+      (šířka podle třídy, mosty) až dle potřeby stylu.
+- [ ] Výkon: sloučená geometrie per část města (`mergeGeometries`/`BatchedMesh`),
+      vertex atribut `buildingId` pro picking. Dlaždice/LOD/DRACO přidat jen
+      pokud měření ukáže potřebu (mimo rozpočet v1).
 - [ ] **Výstup:** let kamerou nad zástavbou, budovy sedí na terénu i do ulic.
 
 ## Fáze 4 – Interaktivita a UI (4–6 dní)

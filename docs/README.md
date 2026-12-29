@@ -10,7 +10,7 @@ Interaktivní 3D model města Vlašim běžící v prohlížeči, postavený met
 | [01 – Cíl](01-cil.md) | Vize, rozsah, datové zdroje s licencemi, Definition of Done |
 | [02 – Plán vývoje](02-plan-vyvoje.md) | Fáze 0–7+ s úkoly a výstupy, principy práce |
 | [03 – Technologie](03-technologie.md) | Volba three.js + Vite + TS, alternativy, architektura |
-| [04 – Datové zdroje](04-datove-zdroje.md) | Overpass/OSM, ČÚZK (DMT, ortofoto, RÚIAN), Wikimedia Commons |
+| [04 – Datové zdroje](04-datove-zdroje.md) | Overpass/OSM, ČÚZK (DMR 5G/DMP OK, ortofoto, RÚIAN), Wikimedia Commons |
 
 ## Stav projektu
 

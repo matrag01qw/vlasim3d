@@ -25,7 +25,7 @@ Cílem je model, který:
 | Data | Zdroj | Licence | Poznámka |
 |---|---|---|---|
 | Budovy, ulice, obchody, POI | © přispěvatelé OpenStreetMap | ODbL | primární zdroj geometrie; data jsou pro hru upravená |
-| Výšky terénu (DMT/CHM) | © ČÚZK (Datový sklad ZABAGED / DMR) | CC BY 4.0 | reliéf, odhady výšek budov |
+| Terén a povrch (DMR 5G, DMP OK) | © ČÚZK | CC BY 4.0 | reliéf; z rozdílu povrchu a terénu i výšky budov |
 | Letecké snímky | © ČÚZK (ortofotomapa) | CC BY 4.0 | textury terénu / střech, referenční podklad |
 | Adresy | © ČÚZK (RÚIAN) | CC BY 4.0 | vyhledávání adres, štítky budov |
 | Fotky známých budov | Wikimedia Commons | dle konkrétní licence (většinou CC BY-SA) | ruční dotvoření dominant podle fotek |
@@ -48,8 +48,9 @@ Cílem je model, který:
 ### V rozsahu (pro první verzi modelu)
 
 - extrakce a příprava dat pro město Vlašim a bezprostřední okolí (~5 × 5 km),
-- terén z DMT ČÚZK (nebo volitelně Sentinel DEM / Mapzen jako fallback),
-- budovy: obrysy z OSM + výšky z atributů (`height`, `levels`), doplněné odhadem
+- terén z DMR 5G ČÚZK (fallback: Copernicus DEM GLO-30),
+- budovy: obrysy z OSM (i multipolygon relace) + výšky primárně z rozdílu
+  DMP OK − DMR 5G, fallback atributy (`height`, `levels`), doplněné odhadem
   (typ + plocha půdorysu), jednoduché materiály lišící funkce (bydlení, občanská
   vybavenost, průmysl),
 - dopravní síť: třídy cest (dalnice/silnice/ulice/stezky), mosty, tunely základní,

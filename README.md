@@ -17,7 +17,7 @@ Podrobněji: [docs/01-cil.md](docs/01-cil.md), plán vývoje:
 ## Technologie
 
 Plánovaně **three.js + Vite + TypeScript**, data zpracovávaná offline skripty
-(Overpass API pro OSM, DMT/ortofoto ČÚZK), dominanty jako glTF modely.
+(Overpass API pro OSM, DMR 5G/ortofoto ČÚZK, zpracování přes GDAL/PDAL), dominanty jako glTF modely.
 Rozbor voleb: [docs/03-technologie.md](docs/03-technologie.md).
 
 ## Data a licence
