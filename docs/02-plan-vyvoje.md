@@ -33,7 +33,7 @@ viditelného pokroku).
 - [ ] Stažení přes **Overpass API** (`tools/fetch-osm.sh` nebo Node skript):
       budovy, cesty, vodstvo, zeleně, POI (obchody/sluzby).
 - [ ] Zpracování do GeoJSONu (`tools/osm-to-geojson.*`), normalizace souřadnic
-      na lokální ROS (střed = Masarykovo náměstí), generalizace.
+      na lokální ROS (střed = Žižkovo náměstí), generalizace.
 - [ ] Odhady výšek budov: `height` → `levels × 3 m` → odhad podle typu/plochy.
 - [ ] Uložení zpracované datasetu do `/public/data/vlasim.geojson` (+ verze, datum).
 - [ ] **Výstup:** v konzoli viditelné počty prvků; data připravená k vykreslení.
@@ -49,7 +49,8 @@ viditelného pokroku).
 - [ ] Umístit terén do scény; barevně rozlišit vodu, zeleň, zástavbu.
 - [ ] Volitelně: ortofoto jako texturová vrstva terénu (přepínač „realistický /
       stylizovaný“ režim).
-- [ ] **Výstup:** brzy viditelný kopec s hradem, údolí Blanice.
+- [ ] **Výstup:** brzy viditelný ostroh se zámkem nad Blanicí, údolí Blanice,
+      zámecký park.
 
 ## Fáze 3 – Budovy a ulice ve 3D (4–6 dní)
 
@@ -69,8 +70,8 @@ viditelného pokroku).
 
 - [ ] Klik na budovu/POI → info panel (název, adresa, typ, zdroje).
 - [ ] Vyhledávání adres a míst (RÚIAN/adresy ČÚZK + názvy z OSM), teleport kamery.
-- [ ] Záložky známých míst: hrad, zámek Auda, kostel sv. Jiljí, nádraží,
-      Masarykovo náměstí.
+- [ ] Záložky známých míst: zámek Vlašim, kostel sv. Jiljí, nádraží,
+      Žižkovo náměstí, vodojem.
 - [ ] Mini mapa / compass, přepínač vrstev (budovy, silnice, POI, terén).
 - [ ] **Výstup:** ovladatelný prohlížeč města s hledáním.
 
@@ -81,7 +82,8 @@ viditelného pokroku).
 - [ ] Vybrat a stáhnout referenční fotky dominant z Wikimedia Commons
       (evidence licence do `docs/zdroje-fotek.md`).
 - [ ] Vytvořit zjednodušené 3D modely (glTF) klíčových staveb:
-      **hrad Vlašim**, **zámek Auda**, **kostel sv. Jiljí** (+ další dle chuti).
+      **hrad/zámek Vlašim** (gotický hrad přestavěný na zámek – jeden objekt),
+      **kostel sv. Jiljí**, **vodojem** (+ další dle chuti).
 - [ ] Načíst glTF do scény, umístit na správné souřadnice, sladit měřítko.
 - [ ] **Výstup:** dominanty viditelné a rozpoznatelné.
 

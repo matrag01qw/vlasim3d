@@ -10,11 +10,12 @@ Cílem je model, který:
 
 - **geograficky odpovídá realitě** – poloha budov, ulic, náměstí, parků i reliéfu
   terénu (Vlašim leží v mírně zvlněné krajině, městem protéká řeka Blanice,
-  dominantou je kopec s vlašimským hradem),
+  dominantou je gotický hrad přestavěný na zámek, stojící na ostrohu nad
+  Blanicí u zámeckého parku),
 - **visuálně působí jako město** – budovy mají reálné obrysy a odhadované výšky,
   terén má strukturu, silnice a chodníky jsou rozlišitelné,
-- **obsahuje kontext** – popisky známých míst (hrad, Zámek Auda, kostel sv. Jiljí,
-  Masarykovo náměstí, železniční stanice...), vyhledávání adres a zobrazení obchodů
+- **obsahuje kontext** – popisky známých míst (zámek Vlašim, kostel sv. Jiljí,
+  Žižkovo náměstí, železniční stanice...), vyhledávání adres a zobrazení obchodů
   a služeb z OpenStreetMap,
 - **je hravý a prozkoumatelný** – volný let kamerou, teleport na vybraná místa,
   den/noc nebo jiné vizuální módy, později např. režim „průvodce městem“.
@@ -55,8 +56,9 @@ Cílem je model, který:
 - zeleně, vodstvo (Blanice, rybníky),
 - POI obchodů a služeb jako interaktivní značky s informacemi z OSM,
 - klíčové dominanty modelované ručně podle fotek z Wikimedia Commons:
-  **Vlašimský hrad + zámek Auda**, **kostel sv. Jiljí**, případně další
-  (železniční viadukt, divadlo...),
+  **hrad/zámek Vlašim** (gotický hrad z počátku 14. století postupně přestavěný
+  na zámek – jeden objekt), **kostel sv. Jiljí**, případně další
+  (vodojem, železniční viadukt, divadlo...),
 - UI: navigace kamerou, hledání adresy/POI, info panel, atribuce licencí.
 
 ### Mimo rozsah (zatím)
