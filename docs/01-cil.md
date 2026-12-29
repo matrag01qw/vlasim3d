@@ -1,0 +1,83 @@
+# Cíl projektu: 3D model města Vlašimi
+
+## Hlavní myšlenka
+
+Vytvořit interaktivní 3D model města **Vlašim** (střední Čechy, okres Benešov) běžící
+v webovém prohlížeči, a to cestou „vibe codingu“ – tedy rychlého iterativního vývoje
+pomocí AI asistenta, kde se postupně skládají funkční celky z otevřených dat.
+
+Cílem je model, který:
+
+- **geograficky odpovídá realitě** – poloha budov, ulic, náměstí, parků i reliéfu
+  terénu (Vlašim leží v mírně zvlněné krajině, městem protéká řeka Blanice,
+  dominantou je kopec s vlašimským hradem),
+- **visuálně působí jako město** – budovy mají reálné obrysy a odhadované výšky,
+  terén má strukturu, silnice a chodníky jsou rozlišitelné,
+- **obsahuje kontext** – popisky známých míst (hrad, Zámek Auda, kostel sv. Jiljí,
+  Masarykovo náměstí, železniční stanice...), vyhledávání adres a zobrazení obchodů
+  a služeb z OpenStreetMap,
+- **je hravý a prozkoumatelný** – volný let kamerou, teleport na vybraná místa,
+  den/noc nebo jiné vizuální módy, později např. režim „průvodce městem“.
+
+## Datové zdroje a licence
+
+| Data | Zdroj | Licence | Poznámka |
+|---|---|---|---|
+| Budovy, ulice, obchody, POI | © přispěvatelé OpenStreetMap | ODbL | primární zdroj geometrie; data jsou pro hru upravená |
+| Výšky terénu (DMT/CHM) | © ČÚZK (Datový sklad ZABAGED / DMR) | CC BY 4.0 | reliéf, odhady výšek budov |
+| Letecké snímky | © ČÚZK (ortofotomapa) | CC BY 4.0 | textury terénu / střech, referenční podklad |
+| Adresy | © ČÚZK (RÚIAN) | CC BY 4.0 | vyhledávání adres, štítky budov |
+| Fotky známých budov | Wikimedia Commons | dle konkrétní licence (většinou CC BY-SA) | ruční dotvoření dominant podle fotek |
+
+**Povinnosti plynoucí z licencí:**
+
+- **ODbL (OSM):** v aplikaci i v repozitáři uvést atribuci
+  „© přispěvatelé OpenStreetMap, licence ODbL“. Pokud s upravenými daty
+  zveřejníme je jako databázi, musíme je zpřístupnit pod ODbL a zdokumentovat
+  úpravy. Součásti aplikace postavené *nad* těmito daty (kód, UI) tím dotčeny
+  nejsou.
+- **CC BY 4.0 (ČÚZK):** uvést „© ČÚZK, licence CC BY 4.0“ a označit úpravy.
+- **Wikimedia Commons:** u každé ručně modelované dominanty evidovat zdrojový
+  snímek, autora a licenci (soubor `docs/zdroje-fotek.md` / metadata ve 3D modelech).
+- Respektovat podmínky použití poskytovatelů (např. omezení frekvence stahování
+  z Overpass API).
+
+## Rozsah (scope)
+
+### V rozsahu (pro první verzi modelu)
+
+- extrakce a příprava dat pro město Vlašim a bezprostřední okolí (~5 × 5 km),
+- terén z DMT ČÚZK (nebo volitelně Sentinel DEM / Mapzen jako fallback),
+- budovy: obrysy z OSM + výšky z atributů (`height`, `levels`), doplněné odhadem
+  (typ + plocha půdorysu), jednoduché materiály lišící funkce (bydlení, občanská
+  vybavenost, průmysl),
+- dopravní síť: třídy cest (dalnice/silnice/ulice/stezky), mosty, tunely základní,
+- zeleně, vodstvo (Blanice, rybníky),
+- POI obchodů a služeb jako interaktivní značky s informacemi z OSM,
+- klíčové dominanty modelované ručně podle fotek z Wikimedia Commons:
+  **Vlašimský hrad + zámek Auda**, **kostel sv. Jiljí**, případně další
+  (železniční viadukt, divadlo...),
+- UI: navigace kamerou, hledání adresy/POI, info panel, atribuce licencí.
+
+### Mimo rozsah (zatím)
+
+- detailní fasádní textury všech budov,
+- simulace dopravy, animované postavy,
+- mobilní nativní aplikace,
+- realtime streaming celého světa (jen lokální dataset Vlašimi).
+
+## Definice hotového (Definition of Done pro release v1)
+
+1. Model se načte v prohlížeči do ~5 s na běžném notebooku (bez GPU serveru).
+2. Město je kompletně pokryté – terén + budovy + silnice v domluveném rozsahu.
+3. Lze vyhledat adresu (např. „Zámek Vlašim“) a kamera na ni dolétne.
+4. Známé dominanty jsou rozpoznatelné podle skutečných předloh.
+5. Obchody/POI z OSM jsou klikatelné a zobrazují název a typ.
+6. Atribuce OSM (ODbL), ČÚZK (CC BY 4.0) a Wikimedia Commons je viditelná v UI.
+7. Repozitář obsahuje dokumentaci, jak data aktualizovat a model spustit.
+
+## Související dokumenty
+
+- [02 – Plán vývoje](02-plan-vyvoje.md)
+- [03 – Technologie](03-technologie.md)
+- [04 – Datové zdroje a jejich získání](04-datove-zdroje.md)
