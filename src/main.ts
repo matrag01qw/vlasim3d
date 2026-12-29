@@ -1,0 +1,68 @@
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+/**
+ * Skořápka scény (fáze 0).
+ * Souřadnicový systém: lokální ROS (metry) odvozený z EPSG:5514,
+ * počátkem je Žižkovo náměstí. Data (terén, budovy, ortofoto) dodá
+ * pipeline ve fázi 1a (prototyp 500 x 500 m kolem zámku).
+ */
+
+const app = document.getElementById('app');
+if (!app) throw new Error('Chází element #app');
+
+// --- renderer, scéna, kamera -------------------------------------------------
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(window.devicePixelRatio);
+renderer.setSize(window.innerWidth, window.innerHeight);
+app.appendChild(renderer.domElement);
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87b5dc);
+scene.fog = new THREE.Fog(0x87b5dc, 800, 3000);
+
+const camera = new THREE.PerspectiveCamera(
+  60,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  5000,
+);
+camera.position.set(250, 180, 250);
+
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(0, 20, 0);
+controls.maxPolarAngle = Math.PI / 2 - 0.02; // nedívát se pod terén
+controls.enableDamping = true;
+controls.update();
+
+// --- světlo -------------------------------------------------------------------
+const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x5a4d3a, 0.9);
+scene.add(hemi);
+
+const sun = new THREE.DirectionalLight(0xfff2d9, 1.6);
+sun.position.set(-300, 400, 200);
+scene.add(sun);
+
+// --- dočasná pomocná podlaha (nahradí mesh terénu z DMR 5G) --------------------
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(1000, 1000),
+  new THREE.MeshStandardMaterial({ color: 0x4c7a3d }),
+);
+ground.rotation.x = -Math.PI / 2;
+scene.add(ground);
+
+const grid = new THREE.GridHelper(1000, 50, 0x2f4f2a, 0x3f6638);
+grid.position.y = 0.05;
+scene.add(grid);
+
+// --- smyčka --------------------------------------------------------------------
+renderer.setAnimationLoop(() => {
+  controls.update();
+  renderer.render(scene, camera);
+});
+
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
