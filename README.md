@@ -30,8 +30,9 @@ Podrobnosti ke zdrojům a jejich stažení: [docs/04-datove-zdroje.md](docs/04-d
 
 ## Stav projektu
 
-Aktuálně je připravena dokumentace a plán vývoje (fáze 0). Aplikace (scéna,
-datový pipeline) teprve vznikne – postup je sledován v checklistech
+Aktuálně je dokončena fáze 0 (rozhodnutí o technologii: three.js + Vite +
+TypeScript) a připravuje se prototyp 500 × 500 m kolem zámku (fáze 1a).
+Datový pipeline teprve vznikne – postup je sledován v checklistech
 v `docs/02-plan-vyvoje.md`.
 
 ## Struktura

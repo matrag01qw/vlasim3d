@@ -11,18 +11,20 @@ viditelného pokroku).
 **Cíl:** mít vybranou technologii, připravený repozitář a funkční „skořápku“.
 
 - [x] Založit adresář `docs` a sepsat cíl + plán (tento dokument).
-- [ ] Rozhodnout technologickou volbu (viz [03 – Technologie](03-technologie.md)):
-      předvolba **three.js + Vite + TypeScript** + offline pipeline s GDAL/PDAL;
-      kotvou je souřadnicový systém EPSG:5514 (S-JTSK).
-- [ ] Inicializovat projekt: `npm create vite@latest vlasim-3d -- --template vanilla-ts`.
+- [x] Rozhodnout technologickou volbu (viz [03 – Technologie](03-technologie.md)):
+      **three.js + Vite + TypeScript** + offline pipeline s GDAL/PDAL;
+      kotvou je souřadnicový systém EPSG:5514 (S-JTSK). Rozhodnuto 2026-12-30.
+- [ ] Inicializovat projekt: `npm create vite@latest . -- --template vanilla-ts`
+      (skořápka přímo v kořeni repozitáře, nikoli v podsložce).
 - [ ] Nastavit strukturu adresářů:
   ```
   /public/data/        # zpracovaná data (GeoJSON, dlaždice, modely)
   /src/                # aplikační kód
   /tools/              # skripty na stažení a zpracování dat
+  /data/raw/           # stažená surová data (v .gitignore)
   /docs/               # dokumentace
   ```
-- [ ] Git: `.gitignore` (node_modules, raw data), první commit.
+- [ ] Git: `.gitignore` (node_modules, dist, data/raw), commit + push.
 - [ ] **Výstup:** prázdná scéna three.js s orbit kamerou a oblohou, spuštění
       `npm run dev` funguje.
 
@@ -32,7 +34,8 @@ viditelného pokroku).
 architektura celého města (viz [03 – Technologie](03-technologie.md),
 sekce „První implementační krok“).
 
-- [ ] Inicializovat Vite + TS skořápku s three.js scénou a orbit kamerou.
+- [x] Inicializovat Vite + TS skořápku s three.js scénou a orbit kamerou
+      (přesunuto z fáze 0, hotovo 2026-12-30).
 - [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → PDAL → DEM GeoTIFF (EPSG:5514)
       → mesh terénu v lokálním ROS.
 - [ ] Výřez OSM budov (pozor: i budovy zadané jako **multipolygon relace**)

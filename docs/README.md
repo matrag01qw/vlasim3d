@@ -14,9 +14,10 @@ Interaktivní 3D model města Vlašim běžící v prohlížeči, postavený met
 
 ## Stav projektu
 
-- **Aktuální fáze:** 0 – dokumentace a rozhodování (dokumenty `docs/` právě vytvořeny)
-- **Další krok:** potvrdit technologickou volbu a inicializovat Vite + three.js skořápku
-  (podle Fáze 0 v plánu vývoje)
+- **Aktuální fáze:** 1a – prototyp 500 × 500 m kolem zámku (Fáze 0 dokončena:
+  technologie odsouhlasena – three.js + Vite + TypeScript, EPSG:5514)
+- **Další krok:** stažení a zpracování dat pro prototyp (DMR 5G přes PDAL,
+  OSM budovy včetně multipolygonů, ortofoto) a ověření usazení vrstev na terén
 
 ## Krátká rekapitulace zdrojů a licencí
 
