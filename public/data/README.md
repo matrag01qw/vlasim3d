@@ -11,12 +11,21 @@
   sytý odstín z barvy střechy.
 - `terrain.json` – pravidelná DMR 5G mřížka lokálních výšek,
 - `orthophoto.jpg` – ortofoto reprojektované na výřez terénu.
-- `landmarks.json` – ručně sestavené dominanty v EPSG:5514; `shell` převezme
-  přesný půdorys vybrané OSM budovy a díly `components` (křídla a věže)
-  popisují stylizovanou skladbu. Nahrazené budovy se skryjí, aby se model
-  neduplikoval. Postup a kontrola jsou v
+- `landmarks.json` – ručně sestavené dominanty. Kotva je v EPSG:5514 a
+  díly `components` (křídla zadaná osou `from`/`to` a šířkou, volitelně
+  s průjezdem `passage` na obou čelech, polygonálním závěrem `apse` na
+  konci `to` nebo stupňovitým štítem `steppedGable`; mnohoboké věže s patry
+  a střechou `cone`, `bell` nebo `crenellated`, případně s lucernou a
+  cibulkou `capShape: "onion"`) jsou v metrech od kotvy jako [na východ, na
+  sever]. Nahrazené OSM budovy (`hideBuildingIds`) se skryjí,
+  aby se model neduplikoval. Postup a kontrola jsou v
   [05 – Modelování dominant](../../docs/05-modelovani-dominant.md).
 
-Výška zámeckých křídel je odhadnutá na přibližně 12–13 m včetně střechy,
-hodinová věž dosahuje zhruba 21 m. Výšky jsou odhady z referenční fotografie,
-nikoli zaměřené hodnoty.
+Zámecká křídla mají odhadem 13–13,5 m k okapu (3 podlaží) a valbové střechy
+se sklonem 45°, východní křídla 2 podlaží; hodinová věž má s bání a lucernou
+zhruba 34 m nad nádvořím. Vlašimská brána (vstup do zámeckého parku) má
+přízemí s průjezdem asi 6 m, patro do 10,5 m a čtyři věžičky s cimbuřím
+zhruba 14 m. Kostel sv. Jiljí má loď s okapem asi 9 m a hřebenem 17 m,
+nižší kněžiště a hranolovou věž s bání, lucernou a cibulkou kolem 30 m.
+Výšky a barvy jsou odhady z referenčních fotografií, nikoli
+zaměřené hodnoty.
