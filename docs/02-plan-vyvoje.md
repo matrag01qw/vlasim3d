@@ -40,7 +40,8 @@ sekce „První implementační krok“).
 - [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → TIN interpolace → DEM (EPSG:5514)
       → mesh terénu v lokálním ROS.
 - [ ] Výřez OSM budov (pozor: i budovy zadané jako **multipolygon relace**)
-      → extruse v klientovi; základna budovy v nejnižším bodě terénu pod půdorysem.
+      → extruse v klientovi; dostupné tagy výšky/barvy/tvaru střechy,
+      základna budovy v nejnižším bodě terénu pod půdorysem.
 - [ ] Výřez ortofota ČÚZK (~1 m/px, offline stažení) → textura terénu.
 - [ ] Ověřit: žádné ~100 m posunuty mezi OSM a ČÚZK vrstvami (převod přes GDAL
       s towgs84), rotace severu sítě (~8°) vs. zeměpisný sever, kolmé stěny

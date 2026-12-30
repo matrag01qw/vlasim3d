@@ -21,12 +21,13 @@ import rasterio
 import shapely
 from pyproj import Transformer
 from rasterio.enums import Resampling
+from rasterio.features import geometry_mask
 from rasterio.io import MemoryFile
-from rasterio.transform import from_bounds
+from rasterio.transform import Affine, from_bounds
 from rasterio.warp import reproject
 from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
 from scipy.spatial import Delaunay
-from shapely.geometry import LineString, Polygon, box, mapping
+from shapely.geometry import LineString, Polygon, box, mapping, shape
 from shapely.ops import polygonize, unary_union
 
 
@@ -382,6 +383,7 @@ def convert_buildings(
     osm_path: Path,
     origin: dict[str, float],
     bounds_5514: dict[str, float],
+    orthophoto_path: Path | None = None,
 ) -> int:
     root = ET.parse(osm_path).getroot()
     nodes = {
@@ -485,13 +487,7 @@ def convert_buildings(
         features.append(
             {
                 "type": "Feature",
-                "properties": {
-                    "id": f"way/{way_id}",
-                    "building": tags.get("building"),
-                    "levels": tags.get("building:levels"),
-                    "height": tags.get("height"),
-                    "name": tags.get("name"),
-                },
+                "properties": building_properties(f"way/{way_id}", tags),
                 "geometry": local_geometry,
             }
         )
@@ -543,16 +539,15 @@ def convert_buildings(
         features.append(
             {
                 "type": "Feature",
-                "properties": {
-                    "id": f"relation/{relation.attrib['id']}",
-                    "building": tags.get("building"),
-                    "levels": tags.get("building:levels"),
-                    "height": tags.get("height"),
-                    "name": tags.get("name"),
-                },
+                "properties": building_properties(
+                    f"relation/{relation.attrib['id']}", tags
+                ),
                 "geometry": local_geometry,
             }
         )
+
+    if orthophoto_path is not None:
+        sample_roof_colors(features, orthophoto_path, bounds_5514)
 
     output_path = OUTPUT / "buildings.geojson"
     output_path.write_text(
@@ -566,6 +561,70 @@ def convert_buildings(
         encoding="utf-8",
     )
     return len(features)
+
+
+def building_properties(identifier: str, tags: dict[str, str]) -> dict:
+    relevant_tags = (
+        "building",
+        "building:colour",
+        "building:material",
+        "building:levels",
+        "height",
+        "name",
+        "roof:colour",
+        "roof:height",
+        "roof:levels",
+        "roof:material",
+        "roof:shape",
+        "roof:direction",
+    )
+    return {
+        "id": identifier,
+        **{key: tags[key] for key in relevant_tags if key in tags},
+        "levels": tags.get("building:levels"),
+    }
+
+
+def sample_roof_colors(
+    features: list[dict],
+    orthophoto_path: Path,
+    bounds_5514: dict[str, float],
+) -> int:
+    with rasterio.open(orthophoto_path) as orthophoto:
+        image = orthophoto.read((1, 2, 3))
+    rows, columns = image.shape[1:]
+    width = bounds_5514["east"] - bounds_5514["west"]
+    height = bounds_5514["north"] - bounds_5514["south"]
+    transform = Affine(
+        width / columns,
+        0,
+        -width / 2,
+        0,
+        height / rows,
+        -height / 2,
+    )
+    sampled = 0
+    for feature in features:
+        properties = feature["properties"]
+        if properties.get("roof:colour"):
+            continue
+        geometry = shape(feature["geometry"])
+        interior = geometry.buffer(-0.5)
+        if not interior.is_empty:
+            geometry = interior
+        mask = geometry_mask(
+            [mapping(geometry)],
+            out_shape=(rows, columns),
+            transform=transform,
+            invert=True,
+        )
+        if not mask.any():
+            continue
+        pixels = image[:, mask].T
+        color = np.median(pixels, axis=0).astype(int)
+        properties["roofColor"] = "#" + "".join(f"{channel:02x}" for channel in color)
+        sampled += 1
+    return sampled
 
 
 def process_orthophoto(
@@ -723,10 +782,20 @@ def main() -> int:
         encoding="utf-8",
     )
 
+    orthophoto_path = None
+    if not args.skip_orthophoto:
+        process_orthophoto(
+            bbox_5514,
+            bbox_wgs84,
+            args.size,
+        )
+        orthophoto_path = OUTPUT / "orthophoto.jpg"
+
     building_count = convert_buildings(
         osm_path,
         metadata["origin"],
         bbox_5514,
+        orthophoto_path,
     )
     if building_count == 0:
         raise RuntimeError(
@@ -734,13 +803,7 @@ def main() -> int:
         )
     metadata["buildingCount"] = building_count
 
-    if not args.skip_orthophoto:
-        process_orthophoto(
-            bbox_5514,
-            bbox_wgs84,
-            args.size,
-        )
-    else:
+    if args.skip_orthophoto:
         metadata["sources"].pop("orthophoto")
 
     (OUTPUT / "metadata.json").write_text(
