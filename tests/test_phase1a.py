@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 import laspy
@@ -60,6 +61,28 @@ class AtomSheetSelectionTests(unittest.TestCase):
 
 
 class LocalDataProcessingTests(unittest.TestCase):
+    def test_requests_orthophoto_bbox_in_wms_111_longitude_latitude_order(self):
+        with tempfile.TemporaryDirectory() as directory:
+            raw = Path(directory)
+            bbox = {
+                "west": 14.89,
+                "south": 49.70,
+                "east": 14.91,
+                "north": 49.72,
+            }
+            with patch.object(phase1a, "RAW", raw):
+                with patch.object(
+                    phase1a,
+                    "download",
+                    return_value=b"\xff\xd8mock-jpeg",
+                ) as download:
+                    phase1a.fetch_orthophoto(bbox, force=False)
+
+        query = phase1a.urllib.parse.parse_qs(
+            phase1a.urllib.parse.urlsplit(download.call_args.args[0]).query
+        )
+        self.assertEqual(query["BBOX"], ["14.89,49.7,14.91,49.72"])
+
     def test_interpolates_laz_ground_points_to_a_regular_dem(self):
         with tempfile.TemporaryDirectory() as directory:
             laz_path = Path(directory) / "ground.laz"

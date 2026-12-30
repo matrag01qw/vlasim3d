@@ -307,8 +307,8 @@ def fetch_orthophoto(
             "STYLES": "",
             "SRS": "EPSG:4326",
             "BBOX": (
-                f'{bbox["south"]},{bbox["west"]},'
-                f'{bbox["north"]},{bbox["east"]}'
+                f'{bbox["west"]},{bbox["south"]},'
+                f'{bbox["east"]},{bbox["north"]}'
             ),
             "WIDTH": str(width),
             "HEIGHT": str(height),
