@@ -4,111 +4,456 @@
       "id": "vlasimsky-zamek",
       "name": "Vlašimský zámek",
       "anchorEpsg5514": [-714706.0304651695, -1089454.4834259425],
-      "rotationDeg": 27.1,
-      "hideBuildingIds": ["way/263660586"],
-      "shell": {
-        "buildingId": "way/263660586",
-        "wallHeight": 7.5,
-        "wallColor": "#d8c59a",
-        "roofColor": "#c66c4f"
+      "hideBuildingIds": ["way/263660586", "way/263661040", "way/263660922", "way/1020477511", "way/1020477510", "way/263660307"],
+      "style": {
+        "wallColor": "#efd78f",
+        "roofColor": "#c4613d",
+        "windowColor": "#4a4540",
+        "roofPitchDeg": 45,
+        "eaveOverhang": 0.5
       },
       "components": [
         {
           "type": "wing",
-          "name": "severní křídlo",
-          "position": [-1, 23],
-          "length": 36,
-          "width": 10,
-          "wallHeight": 7.5,
-          "roofHeight": 4.8,
-          "roofShape": "gabled",
-          "wallColor": "#d8c59a",
-          "roofColor": "#c66c4f",
-          "windowsPerSide": 8,
-          "windowRows": 2
+          "name": "severní křídlo s hlavním průčelím",
+          "from": [-12.01, 19.34],
+          "to": [28.83, 2.97],
+          "width": 16.5,
+          "wallHeight": 13.5,
+          "floors": 3,
+          "wallColor": "#efd78f"
         },
         {
           "type": "wing",
           "name": "západní křídlo",
-          "position": [-16.5, 3],
-          "length": 44,
-          "width": 8,
-          "wallHeight": 8,
-          "roofHeight": 4.8,
-          "roofShape": "gabled",
-          "rotationDeg": 90,
-          "wallColor": "#d8c59a",
-          "roofColor": "#c66c4f",
-          "windowsPerSide": 8,
-          "windowRows": 2
+          "from": [-2.5, 23.67],
+          "to": [-23.9, -17.79],
+          "width": 14.5,
+          "wallHeight": 13.5,
+          "floors": 3,
+          "wallColor": "#efede6"
         },
         {
           "type": "wing",
-          "name": "východní návratové křídlo",
-          "position": [-10, -4],
-          "length": 16,
-          "width": 9,
-          "wallHeight": 7.5,
-          "roofHeight": 4.2,
-          "roofShape": "gabled",
-          "rotationDeg": 90,
-          "wallColor": "#d8c59a",
-          "roofColor": "#c66c4f",
-          "windowsPerSide": 3,
-          "windowRows": 1
+          "name": "jižní křídlo hlavního nádvoří",
+          "from": [-27.83, -11.73],
+          "to": [26.59, -36.28],
+          "width": 10.0,
+          "wallHeight": 13.5,
+          "floors": 3,
+          "wallColor": "#efd78f"
+        },
+        {
+          "type": "wing",
+          "name": "schodišťový rizalit v nádvoří",
+          "from": [-4.5, 12.72],
+          "to": [-0.7, -0.68],
+          "width": 6.5,
+          "wallHeight": 13.5,
+          "floors": 3,
+          "wallColor": "#efd78f"
+        },
+        {
+          "type": "wing",
+          "name": "jihovýchodní nárožní trakt",
+          "from": [22.84, -29.88],
+          "to": [12.04, -53.91],
+          "width": 13.5,
+          "wallHeight": 11.5,
+          "floors": 3,
+          "wallColor": "#efede6",
+          "baseOffset": 1.5
+        },
+        {
+          "type": "wing",
+          "name": "jižní křídlo zadního nádvoří",
+          "from": [-39.6, -25.6],
+          "to": [16.08, -50.5],
+          "width": 8.0,
+          "wallHeight": 10.5,
+          "floors": 3,
+          "wallColor": "#efede6",
+          "baseOffset": 1.2
+        },
+        {
+          "type": "wing",
+          "name": "jihozápadní pavilon",
+          "from": [-43.32, -20.83],
+          "to": [-30.25, -26.62],
+          "width": 15.2,
+          "wallHeight": 13,
+          "floors": 3,
+          "wallColor": "#efd78f"
+        },
+        {
+          "type": "wing",
+          "name": "východní křídlo – severní část",
+          "from": [45.5, 35.72],
+          "to": [45.7, 12.22],
+          "width": 8.6,
+          "wallHeight": 8.5,
+          "floors": 2,
+          "wallColor": "#ece4cf",
+          "roofPitchDeg": 50,
+          "dormers": 2
+        },
+        {
+          "type": "wing",
+          "name": "východní křídlo – jižní část",
+          "from": [46.81, 15.96],
+          "to": [35.31, -12.83],
+          "width": 7.0,
+          "wallHeight": 8.5,
+          "floors": 2,
+          "wallColor": "#ece4cf",
+          "roofPitchDeg": 50
+        },
+        {
+          "type": "wing",
+          "name": "severovýchodní trakt",
+          "from": [29.1, 34.32],
+          "to": [47.6, 31.12],
+          "width": 14.0,
+          "wallHeight": 12,
+          "floors": 3,
+          "wallColor": "#efede6",
+          "roofPitchDeg": 52,
+          "dormers": 3,
+          "baseOffset": -3
         },
         {
           "type": "tower",
           "name": "hodinová věž",
-          "position": [-11, -13],
-          "radius": 3.8,
-          "shaftHeight": 13,
-          "upperHeight": 4.5,
-          "roofHeight": 3.8,
-          "roofShape": "dome",
-          "wallColor": "#d1bd91",
-          "roofColor": "#55514a",
-          "clockFaces": true
+          "position": [31.6, 7.92],
+          "segments": 12,
+          "facingDeg": 21.8,
+          "bandColor": "#b8603f",
+          "bands": [
+            13.5
+          ],
+          "stages": [
+            {
+              "height": 22.5,
+              "radius": 5.1,
+              "color": "#ead28a",
+              "cornice": true,
+              "floors": 4,
+              "windowsPerFloor": 3
+            },
+            {
+              "height": 5,
+              "radius": 4.4,
+              "color": "#efe3b8",
+              "cornice": true,
+              "clockFaces": true
+            }
+          ],
+          "roof": {
+            "shape": "bell",
+            "height": 4,
+            "radius": 4.7,
+            "color": "#56635e",
+            "lanternHeight": 1.4,
+            "spireHeight": 1.2
+          }
         },
         {
           "type": "tower",
-          "name": "okrouhlá nárožní věž",
-          "position": [-16, 12],
-          "radius": 4,
-          "shaftHeight": 7,
-          "roofHeight": 5,
-          "roofShape": "conical",
-          "wallColor": "#d1bd91",
-          "roofColor": "#b85f43"
+          "name": "okrouhlá severovýchodní věž",
+          "position": [48.65, 34.67],
+          "segments": 16,
+          "baseOffset": -4.5,
+          "stages": [
+            {
+              "height": 14.5,
+              "radius": 5.6,
+              "color": "#efede6",
+              "floors": 4,
+              "windowsPerFloor": 5
+            }
+          ],
+          "roof": {
+            "shape": "cone",
+            "height": 6.5,
+            "radius": 6.2
+          }
+        }
+      ]
+    },
+    {
+      "id": "vlasimska-brana",
+      "name": "Vlašimská brána",
+      "anchorEpsg5514": [-714629.6262631884, -1089495.0960637722],
+      "hideBuildingIds": ["way/263664879"],
+      "style": {
+        "wallColor": "#efe7cc",
+        "roofColor": "#b95a3b",
+        "windowColor": "#4a4540",
+        "roofPitchDeg": 30,
+        "eaveOverhang": 0.4
+      },
+      "components": [
+        {
+          "type": "wing",
+          "name": "přízemí s průjezdem",
+          "from": [-4.82, 2.2],
+          "to": [4.82, -2.2],
+          "width": 10.4,
+          "wallHeight": 6,
+          "roof": "flat",
+          "passage": { "width": 3.2, "height": 4.6 }
         },
         {
           "type": "wing",
-          "name": "jižní křídlo",
-          "position": [5, -17],
-          "length": 42,
-          "width": 12,
-          "wallHeight": 8,
-          "roofHeight": 4.8,
-          "roofShape": "gabled",
-          "wallColor": "#d8c59a",
-          "roofColor": "#c66c4f",
-          "windowsPerSide": 8,
-          "windowRows": 2
+          "name": "patro mezi věžičkami",
+          "from": [-3.28, 1.49],
+          "to": [3.28, -1.49],
+          "width": 7.2,
+          "wallHeight": 4.5,
+          "baseOffset": 6,
+          "floors": 1,
+          "windowSpacing": 7
+        },
+        {
+          "type": "tower",
+          "name": "věžička jižní",
+          "position": [1.71, -4.57],
+          "facingDeg": 324.5,
+          "stages": [
+            { "height": 6, "radius": 1.7 },
+            { "height": 6.5, "radius": 1.7, "cornice": true, "floors": 2, "windowsPerFloor": 4 }
+          ],
+          "roof": { "shape": "crenellated", "height": 1.6, "radius": 2.0 }
+        },
+        {
+          "type": "tower",
+          "name": "věžička východní",
+          "position": [4.57, 1.71],
+          "facingDeg": 324.5,
+          "stages": [
+            { "height": 6, "radius": 1.7 },
+            { "height": 6.5, "radius": 1.7, "cornice": true, "floors": 2, "windowsPerFloor": 4 }
+          ],
+          "roof": { "shape": "crenellated", "height": 1.6, "radius": 2.0 }
+        },
+        {
+          "type": "tower",
+          "name": "věžička severní",
+          "position": [-1.71, 4.57],
+          "facingDeg": 324.5,
+          "stages": [
+            { "height": 6, "radius": 1.7 },
+            { "height": 6.5, "radius": 1.7, "cornice": true, "floors": 2, "windowsPerFloor": 4 }
+          ],
+          "roof": { "shape": "crenellated", "height": 1.6, "radius": 2.0 }
+        },
+        {
+          "type": "tower",
+          "name": "věžička západní",
+          "position": [-4.57, -1.71],
+          "facingDeg": 324.5,
+          "stages": [
+            { "height": 6, "radius": 1.7 },
+            { "height": 6.5, "radius": 1.7, "cornice": true, "floors": 2, "windowsPerFloor": 4 }
+          ],
+          "roof": { "shape": "crenellated", "height": 1.6, "radius": 2.0 }
+        }
+      ]
+    },
+    {
+      "id": "kostel-sv-jilji",
+      "name": "Kostel sv. Jiljí",
+      "anchorEpsg5514": [-714499.8780938317, -1089547.481425597],
+      "hideBuildingIds": ["way/263664142"],
+      "style": {
+        "wallColor": "#f1ede2",
+        "roofColor": "#bf5d39",
+        "windowColor": "#4a4540",
+        "roofPitchDeg": 50,
+        "eaveOverhang": 0.35
+      },
+      "components": [
+        {
+          "type": "wing",
+          "name": "loď",
+          "from": [-16.2, 3.18],
+          "to": [4.01, -1.3],
+          "width": 13.1,
+          "wallHeight": 9,
+          "roof": "gabled",
+          "roofPitchDeg": 52,
+          "steppedGable": { "end": "from", "steps": 5 },
+          "floors": 1,
+          "windowSpacing": 6.8
         },
         {
           "type": "wing",
-          "name": "krátké východní křídlo",
-          "position": [22.5, -14],
-          "length": 14,
-          "width": 8,
-          "wallHeight": 7.5,
-          "roofHeight": 4.2,
-          "roofShape": "gabled",
-          "rotationDeg": 90,
-          "wallColor": "#d8c59a",
-          "roofColor": "#c66c4f",
-          "windowsPerSide": 2,
-          "windowRows": 2
+          "name": "kněžiště",
+          "from": [2.82, -1.14],
+          "to": [16.2, -4.1],
+          "width": 9.8,
+          "wallHeight": 8.5,
+          "apse": true,
+          "floors": 1,
+          "windowSpacing": 4
+        },
+        {
+          "type": "wing",
+          "name": "západní předsíň",
+          "from": [-15.86, 3.31],
+          "to": [-18.84, 3.97],
+          "width": 4.2,
+          "wallHeight": 4,
+          "roof": "gabled",
+          "roofPitchDeg": 40
+        },
+        {
+          "type": "wing",
+          "name": "jižní předsíň",
+          "from": [0.89, -6.75],
+          "to": [0.11, -10.27],
+          "width": 3.15,
+          "wallHeight": 2.8,
+          "roofPitchDeg": 40
+        },
+        {
+          "type": "wing",
+          "name": "jižní přístavek se stanovou střechou",
+          "from": [7.46, -6.57],
+          "to": [6.7, -9.99],
+          "width": 4.5,
+          "wallHeight": 4.5,
+          "roofPitchDeg": 57
+        },
+        {
+          "type": "wing",
+          "name": "přístavek mezi lodí a věží",
+          "from": [5.99, 2.77],
+          "to": [6.86, 6.67],
+          "width": 2.3,
+          "wallHeight": 6,
+          "roofPitchDeg": 40
+        },
+        {
+          "type": "wing",
+          "name": "opěrák jižní západní",
+          "from": [-8.71, -4.63],
+          "to": [-9.12, -6.48],
+          "width": 1.35,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák jižní východní",
+          "from": [-2.07, -6.1],
+          "to": [-2.47, -7.9],
+          "width": 1.35,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák severní západní",
+          "from": [-6.31, 7.13],
+          "to": [-5.85, 9.18],
+          "width": 1.35,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák severní východní",
+          "from": [0.53, 5.62],
+          "to": [0.98, 7.67],
+          "width": 1.35,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "nárožní opěrák jihozápadní",
+          "from": [-15.98, -3.22],
+          "to": [-17.37, -4.19],
+          "width": 1.3,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "nárožní opěrák severozápadní",
+          "from": [-14.12, 8.86],
+          "to": [-14.8, 9.94],
+          "width": 1.3,
+          "wallHeight": 6.5,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák kněžiště jižní",
+          "from": [10.54, -7.46],
+          "to": [10.16, -9.17],
+          "width": 1.6,
+          "wallHeight": 7,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák závěru jihovýchodní",
+          "from": [12.61, -7.81],
+          "to": [12.74, -9.07],
+          "width": 1.0,
+          "wallHeight": 7,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák závěru východní jižní",
+          "from": [15.51, -5.79],
+          "to": [16.42, -6.56],
+          "width": 1.0,
+          "wallHeight": 7,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "wing",
+          "name": "opěrák závěru východní severní",
+          "from": [16.22, -2.16],
+          "to": [17.19, -1.92],
+          "width": 1.0,
+          "wallHeight": 7,
+          "wallColor": "#9b8573",
+          "eaveOverhang": 0.15
+        },
+        {
+          "type": "tower",
+          "name": "zvonice",
+          "position": [11.65, 4.74],
+          "segments": 4,
+          "facingDeg": 12.5,
+          "stages": [
+            { "height": 12.5, "radius": 5.3 },
+            { "height": 6.5, "radius": 5.3, "cornice": true, "floors": 1, "windowsPerFloor": 4 }
+          ],
+          "roof": {
+            "shape": "bell",
+            "height": 5,
+            "radius": 5.8,
+            "color": "#383c3d",
+            "lanternHeight": 2.4,
+            "lanternColor": "#383c3d",
+            "capShape": "onion",
+            "spireHeight": 1.8
+          }
         }
       ]
     }

@@ -122,10 +122,14 @@ Následující úkoly rozšiřují pokrytí a zlepšují vrstvy pro celé město
       (evidence licence do `docs/zdroje-fotek.md`).
 - [x] Vytvořit parametrický stylizovaný model **Vlašimského zámku** v
       `public/data/prototype/landmarks.json`, umístit jej v EPSG:5514 a
-      skrýt nahrazenou OSM budovu. Výšky a tvary jsou přibližný odhad.
-- [ ] Doplnit referenční fotografie a zpřesnit model zámku; následně stejným
-      datovým formátem vytvořit model **kostela sv. Jiljí**, **vodojemu**
-      (+ další dle chuti).
+      skrýt nahrazené OSM budovy. Výšky a tvary jsou přibližný odhad.
+- [x] Zpřesnit model zámku podle ortofota ČÚZK a šikmé letecké fotografie
+      (celý areál včetně zadního nádvoří, východního křídla a obou věží).
+- [x] Stylizovaný model **Vlašimské brány** (vstup do zámeckého parku)
+      s průjezdem a čtyřmi věžičkami s cimbuřím.
+- [x] Stylizovaný model **kostela sv. Jiljí**.
+- [ ] Doplnit evidované referenční fotografie; následně stejným
+      datovým formátem vytvořit model **vodojemu** (+ další dle chuti).
 - [x] Zapsat postup tvorby a kontroly půdorysu dominant do
       [05 – Modelování dominant](05-modelovani-dominant.md).
 - [ ] **Výstup:** dominanty viditelné a rozpoznatelné.

@@ -103,7 +103,6 @@ async function loadPrototype(): Promise<void> {
 
     const landmarks = new LandmarksLayer(
       landmarksData,
-      buildingsData,
       metadata.origin,
       terrain,
     );
@@ -115,13 +114,19 @@ async function loadPrototype(): Promise<void> {
     scene.add(buildings.group);
     scene.add(landmarks.group);
 
+    const landmarkCount = landmarksData.landmarks.length;
+    const landmarkLabel = `${landmarkCount} ${
+      landmarkCount === 1 ? 'model dominanty'
+        : landmarkCount >= 2 && landmarkCount <= 4 ? 'modely dominant'
+          : 'modelů dominant'
+    }`;
     status.textContent =
       `${buildingsData.features.length - landmarks.hiddenBuildingIds.size} OSM budov; ` +
-      `${landmarksData.landmarks.length} model dominanty; DMR 5G terén; EPSG:5514`;
+      `${landmarkLabel}; DMR 5G terén; EPSG:5514`;
     if (info) {
       info.textContent =
         `Vlašim 3D – prototyp fáze 1a (${buildingsData.features.length - landmarks.hiddenBuildingIds.size} OSM budov, ` +
-        `${landmarksData.landmarks.length} model dominanty, DMR 5G, ortofoto ČÚZK).`;
+        `${landmarkLabel}, DMR 5G, ortofoto ČÚZK).`;
     }
   } catch (error) {
     if (info) {

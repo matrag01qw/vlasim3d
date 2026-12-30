@@ -153,10 +153,12 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 6. **Státní 3D model budov se střechami (ZMVP, LoD2)** zatím není zdrojem
    prototypu; dostupné OSM tagy a jednoduché výchozí tvary vytvářejí jen
    stylizované střechy.
-7. **Dominanty:** `landmarks.json` definuje kotvu v EPSG:5514, natočení a
-   přesný OSM plášť a parametrická křídla/věže. Vykreslovač je usazuje na
-   DMR 5G a skryje nahrazený OSM model; zámek Vlašim je první stylizovaný,
-   přibližný příklad. Postup práce s předlohami popisuje
+7. **Dominanty:** `landmarks.json` definuje kotvu v EPSG:5514 a parametrická
+   křídla (osa, šířka, výška, valbová střecha, okna, vikýře) a mnohoboké
+   věže (patra, římsy, hodiny, báň/kužel). Valby mají jednotný sklon, takže
+   se střechy sousedních křídel protínají v nárožích a úžlabích. Vykreslovač
+   usazuje model na DMR 5G a skryje nahrazené OSM budovy; zámek Vlašim je
+   první stylizovaný příklad. Postup práce s předlohami popisuje
    [05 – Modelování dominant](05-modelovani-dominant.md).
 
 ## Implementační krok 1a: prototyp 500 × 500 m (hotovo)
