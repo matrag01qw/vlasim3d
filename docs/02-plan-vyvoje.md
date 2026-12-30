@@ -126,6 +126,8 @@ Následující úkoly rozšiřují pokrytí a zlepšují vrstvy pro celé město
 - [ ] Doplnit referenční fotografie a zpřesnit model zámku; následně stejným
       datovým formátem vytvořit model **kostela sv. Jiljí**, **vodojemu**
       (+ další dle chuti).
+- [x] Zapsat postup tvorby a kontroly půdorysu dominant do
+      [05 – Modelování dominant](05-modelovani-dominant.md).
 - [ ] **Výstup:** dominanty viditelné a rozpoznatelné.
 
 ## Fáze 6 – Polish a release v1 (3–5 dní)

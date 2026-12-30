@@ -1,9 +1,11 @@
 import * as THREE from 'three';
 import type { LocalOrigin } from '../geo/coords';
+import type { BuildingGeoJson } from './buildings';
 import type { TerrainLayer } from './terrain';
 
 interface LandmarkWing {
   type: 'wing';
+  name?: string;
   position: [number, number];
   length: number;
   width: number;
@@ -19,6 +21,7 @@ interface LandmarkWing {
 
 interface LandmarkTower {
   type: 'tower';
+  name?: string;
   position: [number, number];
   radius: number;
   shaftHeight: number;
@@ -32,17 +35,49 @@ interface LandmarkTower {
 
 type LandmarkComponent = LandmarkWing | LandmarkTower;
 
+interface LandmarkShell {
+  buildingId: string;
+  wallHeight: number;
+  wallColor: string;
+  roofColor: string;
+}
+
 interface LandmarkDefinition {
   id: string;
   name: string;
   anchorEpsg5514: [number, number];
   rotationDeg: number;
   hideBuildingIds: string[];
+  shell?: LandmarkShell;
   components: LandmarkComponent[];
 }
 
 export interface LandmarkData {
   landmarks: LandmarkDefinition[];
+}
+
+function featurePolygons(
+  feature: BuildingGeoJson['features'][number],
+): number[][][][] {
+  return feature.geometry.type === 'Polygon'
+    ? [feature.geometry.coordinates as number[][][]]
+    : feature.geometry.coordinates as number[][][][];
+}
+
+function toLandmarkCoordinates(
+  x: number,
+  z: number,
+  anchorX: number,
+  anchorZ: number,
+  rotationDeg: number,
+): [number, number] {
+  const angle = THREE.MathUtils.degToRad(rotationDeg);
+  const dx = x - anchorX;
+  const dz = z - anchorZ;
+  return [
+    dx * Math.cos(angle) + dz * Math.sin(angle),
+    -dx * Math.sin(angle) + dz * Math.cos(angle),
+  ];
 }
 
 function material(color: string): THREE.MeshStandardMaterial {
@@ -294,9 +329,17 @@ export class LandmarksLayer {
 
   constructor(
     data: LandmarkData,
+    buildings: BuildingGeoJson,
     origin: LocalOrigin,
     terrain: TerrainLayer | null,
   ) {
+    const buildingsById = new Map(
+      buildings.features.map((feature) => [
+        feature.properties?.id,
+        feature,
+      ]),
+    );
+
     data.landmarks.forEach((definition) => {
       const anchorX = definition.anchorEpsg5514[0] - origin.e;
       const anchorZ = -(definition.anchorEpsg5514[1] - origin.n);
@@ -306,10 +349,75 @@ export class LandmarksLayer {
       landmark.position.set(anchorX, 0, anchorZ);
       landmark.rotation.y = -THREE.MathUtils.degToRad(definition.rotationDeg);
 
+      if (definition.shell) {
+        const feature = buildingsById.get(definition.shell.buildingId);
+        if (!feature) {
+          throw new Error(
+            `OSM půdorys ${definition.shell.buildingId} pro dominantu ${definition.id} nebyl nalezen.`,
+          );
+        }
+
+        const polygons = featurePolygons(feature);
+        const terrainSamples = polygons.flatMap((polygon) =>
+          polygon[0].map(([x, z]) =>
+            terrain ? terrain.heightAt(x, z) : 0,
+          ),
+        );
+        const baseHeight = terrainSamples.length
+          ? Math.min(...terrainSamples)
+          : 0;
+        const wallMaterial = material(definition.shell.wallColor);
+        const roofMaterial = material(definition.shell.roofColor);
+
+        polygons.forEach((polygon) => {
+          const shape = new THREE.Shape();
+          polygon[0].forEach(([x, z], index) => {
+            const [localX, localZ] = toLandmarkCoordinates(
+              x,
+              z,
+              anchorX,
+              anchorZ,
+              definition.rotationDeg,
+            );
+            if (index === 0) shape.moveTo(localX, localZ);
+            else shape.lineTo(localX, localZ);
+          });
+          polygon.slice(1).forEach((ring) => {
+            const hole = new THREE.Path();
+            ring.forEach(([x, z], index) => {
+              const [localX, localZ] = toLandmarkCoordinates(
+                x,
+                z,
+                anchorX,
+                anchorZ,
+                definition.rotationDeg,
+              );
+              if (index === 0) hole.moveTo(localX, localZ);
+              else hole.lineTo(localX, localZ);
+            });
+            shape.holes.push(hole);
+          });
+
+          const geometry = new THREE.ExtrudeGeometry(shape, {
+            depth: definition.shell?.wallHeight ?? 0,
+            bevelEnabled: false,
+          });
+          geometry.rotateX(Math.PI / 2);
+          const shell = new THREE.Mesh(geometry, [roofMaterial, wallMaterial]);
+          shell.name = `${definition.name} – půdorysný plášť`;
+          shell.position.y =
+            baseHeight + (definition.shell?.wallHeight ?? 0) - 0.03;
+          landmark.add(shell);
+        });
+
+        this.hiddenBuildingIds.add(definition.shell.buildingId);
+      }
+
       definition.components.forEach((component) => {
         const part = component.type === 'wing'
           ? createWing(component)
           : createTower(component);
+        part.name = component.name ?? component.type;
         const footprint = componentFootprint(component).map(([x, z]) => {
           const worldOffset = new THREE.Vector3(x, 0, z).applyAxisAngle(
             new THREE.Vector3(0, 1, 0),
