@@ -1,0 +1,48 @@
+{
+  "phase": "1a",
+  "epsg": 5514,
+  "origin": {
+    "epsg": 5514,
+    "e": -714681.6476589146,
+    "n": -1089474.2144232478,
+    "z": 0,
+    "gridNorthRotationDeg": null
+  },
+  "wgs84Center": {
+    "lat": 49.7071155,
+    "lon": 14.8954334
+  },
+  "bboxLocalMeters": {
+    "west": -250.0,
+    "south": -250.0,
+    "east": 250.0,
+    "north": 250.0
+  },
+  "bbox5514": {
+    "west": -714931.6476589146,
+    "south": -1089724.2144232478,
+    "east": -714431.6476589146,
+    "north": -1089224.2144232478
+  },
+  "bboxWgs84": {
+    "west": 14.891545589073832,
+    "south": 49.704594254800746,
+    "east": 14.899320908176762,
+    "north": 49.709636687566714
+  },
+  "sources": {
+    "terrain": "ČÚZK DMR 5G, EPSG:5514 / Bpv, CC BY 4.0",
+    "buildings": "© přispěvatelé OpenStreetMap, ODbL",
+    "orthophoto": "ČÚZK Orthofoto, CC BY 4.0"
+  },
+  "terrain": {
+    "spacingMeters": 2,
+    "heightSystem": "Bpv",
+    "interpolation": "linear TIN interpolation from DMR 5G points"
+  },
+  "verification": {
+    "gridNorthRotationDeg": null,
+    "layerAlignment": "not yet verified against imagery"
+  },
+  "buildingCount": 226
+}
