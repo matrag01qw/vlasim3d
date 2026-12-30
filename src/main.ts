@@ -1,15 +1,19 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import type { LocalOrigin } from './geo/coords';
+import { TerrainLayer, type TerrainData } from './layers/terrain';
+import { BuildingsLayer } from './layers/buildings';
 
 /**
  * Skořápka scény (fáze 0).
  * Souřadnicový systém: lokální ROS (metry) odvozený z EPSG:5514,
- * počátkem je Žižkovo náměstí. Data (terén, budovy, ortofoto) dodá
+ * počátkem je střed výřezu. Data (terén, budovy, ortofoto) dodá
  * pipeline ve fázi 1a (prototyp 500 x 500 m kolem zámku).
  */
 
 const app = document.getElementById('app');
 if (!app) throw new Error('Chází element #app');
+const appElement = app;
 
 // --- renderer, scéna, kamera -------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -44,16 +48,59 @@ sun.position.set(-300, 400, 200);
 scene.add(sun);
 
 // --- dočasná pomocná podlaha (nahradí mesh terénu z DMR 5G) --------------------
-const ground = new THREE.Mesh(
-  new THREE.PlaneGeometry(1000, 1000),
-  new THREE.MeshStandardMaterial({ color: 0x4c7a3d }),
-);
-ground.rotation.x = -Math.PI / 2;
-scene.add(ground);
-
-const grid = new THREE.GridHelper(1000, 50, 0x2f4f2a, 0x3f6638);
+const grid = new THREE.GridHelper(500, 50, 0x2f4f2a, 0x7aa264);
 grid.position.y = 0.05;
 scene.add(grid);
+
+async function loadPrototype(): Promise<void> {
+  const baseUrl = `${import.meta.env.BASE_URL}data/prototype/`;
+  const status = document.createElement('div');
+  status.style.cssText =
+    'position:fixed;left:12px;bottom:12px;padding:8px 10px;background:rgba(20,30,20,.82);color:white;font:12px sans-serif;';
+  status.textContent = 'Načítám prototyp fáze 1a…';
+  appElement.appendChild(status);
+
+  try {
+    const [metadataResponse, terrainResponse, buildingsResponse] =
+      await Promise.all([
+        fetch(`${baseUrl}metadata.json`),
+        fetch(`${baseUrl}terrain.json`),
+        fetch(`${baseUrl}buildings.geojson`),
+      ]);
+
+    if (!metadataResponse.ok || !terrainResponse.ok || !buildingsResponse.ok) {
+      throw new Error('Datová sada prototypu zatím není vytvořená.');
+    }
+
+    const metadata = await metadataResponse.json() as {
+      origin: LocalOrigin;
+      sources?: { orthophoto?: string };
+    };
+    const terrainData = await terrainResponse.json() as TerrainData;
+    const buildingsData = await buildingsResponse.json();
+
+    const terrain = new TerrainLayer(terrainData, metadata.origin);
+    if (metadata.sources?.orthophoto) {
+      const orthophoto = await new THREE.TextureLoader().loadAsync(
+        `${baseUrl}orthophoto.jpg`,
+      );
+      terrain.setTexture(orthophoto);
+    }
+    scene.add(terrain.mesh);
+    scene.remove(grid);
+
+    const buildings = new BuildingsLayer(buildingsData, terrain);
+    scene.add(buildings.group);
+
+    status.textContent =
+      `${buildingsData.features.length} OSM budov; DMR 5G terén; EPSG:5514`;
+  } catch (error) {
+    status.textContent =
+      `Fáze 1a čeká na data: ${error instanceof Error ? error.message : 'neznámá chyba'}`;
+  }
+}
+
+void loadPrototype();
 
 // --- smyčka --------------------------------------------------------------------
 renderer.setAnimationLoop(() => {

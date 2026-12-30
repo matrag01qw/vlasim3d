@@ -37,7 +37,7 @@ sekce „První implementační krok“).
 
 - [x] Inicializovat Vite + TS skořápku s three.js scénou a orbit kamerou
       (realizováno v rámci fáze 0, hotovo 2026-12-30).
-- [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → PDAL → DEM GeoTIFF (EPSG:5514)
+- [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → TIN interpolace → DEM (EPSG:5514)
       → mesh terénu v lokálním ROS.
 - [ ] Výřez OSM budov (pozor: i budovy zadané jako **multipolygon relace**)
       → extruse v klientovi; základna budovy v nejnižším bodě terénu pod půdorysem.

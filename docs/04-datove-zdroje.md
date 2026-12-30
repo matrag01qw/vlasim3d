@@ -72,7 +72,7 @@ povrch − terén nad půdorysem).
   - Open Topo Data API.
   V takovém případě v atribuci uvést skutečný zdroj + ČÚZK pro ostatní vrstvy.
 
-**Zpracování:** LAZ → PDAL → DEM GeoTIFF (EPSG:5514) → mesh terénu
+**Zpracování:** LAZ → `laspy` + SciPy TIN interpolace → DEM (EPSG:5514) → mesh terénu
 (`tools/dem-to-mesh.ts`, mřížka 5–10 m). Výškový systém Bpv zaznamenat
 v metadatech.
 
