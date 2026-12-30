@@ -5,15 +5,14 @@ import { TerrainLayer, type TerrainData } from './layers/terrain';
 import { BuildingsLayer } from './layers/buildings';
 
 /**
- * Skořápka scény (fáze 0).
- * Souřadnicový systém: lokální ROS (metry) odvozený z EPSG:5514,
- * počátkem je střed výřezu. Data (terén, budovy, ortofoto) dodá
- * pipeline ve fázi 1a (prototyp 500 x 500 m kolem zámku).
+ * Prototyp fáze 1a: DMR 5G terén, OSM budovy a ortofoto.
+ * Souřadnice scény jsou lokální metry od středu výřezu v EPSG:5514.
  */
 
 const app = document.getElementById('app');
 if (!app) throw new Error('Chází element #app');
 const appElement = app;
+const info = document.getElementById('info');
 
 // --- renderer, scéna, kamera -------------------------------------------------
 const renderer = new THREE.WebGLRenderer({ antialias: true });
@@ -94,9 +93,16 @@ async function loadPrototype(): Promise<void> {
 
     status.textContent =
       `${buildingsData.features.length} OSM budov; DMR 5G terén; EPSG:5514`;
+    if (info) {
+      info.textContent =
+        `Vlašim 3D – prototyp fáze 1a (${buildingsData.features.length} OSM budov, DMR 5G, ortofoto ČÚZK).`;
+    }
   } catch (error) {
+    if (info) {
+      info.textContent = 'Vlašim 3D – prototyp fáze 1a; data se nepodařilo načíst.';
+    }
     status.textContent =
-      `Fáze 1a čeká na data: ${error instanceof Error ? error.message : 'neznámá chyba'}`;
+      `Data prototypu se nepodařilo načíst: ${error instanceof Error ? error.message : 'neznámá chyba'}`;
   }
 }
 

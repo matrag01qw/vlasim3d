@@ -7,21 +7,20 @@
 
 ## Doporučená volba (primární cesta)
 
-**three.js + Vite + TypeScript**, data předzpracovaná **offline** do GeoJSON/glTF/GLB,
-nasazení na statickém hostingu. Prohlížeč data hlavně načítá a vykresluje;
-jemné přepočty (extruze obrysů, barvy) provádět může – pro město této velikosti
-to odpovídá výkonu.
+Klient používá **three.js + Vite + TypeScript**, prototypová data se připravují
+**offline** a aplikace se nasazuje na statický hosting. Aktuální implementace
+pokrývá prototypový výřez 500 × 500 m; rozšíření na celé město je plánované.
 
 | Vrstva | Nástroj | Proč |
 |---|---|---|
 | 3D vykreslování | [three.js](https://threejs.org/) | nejrozšířenější WebGL knihovna, obrovská ekosystéma (OrbitControls, GLTFLoader, BatchedMesh, stíny, mlha), svoboda pro „vibe coding“ – AI asistent three.js ovládá velmi dobře |
 | Build / dev server | [Vite](https://vitejs.dev/) | okamžitý HMR, jednoduchá konfigurace, statický build ideální na GitHub Pages |
-| Jazyk | TypeScript (klient i pipeline) | jeden jazyk pro celý projekt; sdílené typy mezi `/tools` a `/src`; pipeline volá externí CLI nástroje (GDAL, PDAL) |
-| Geodata (klient) | geojson (nativní JSON) | klient data jen čte; generalizaci i řezy děláme offline, `turf` na klientu zatím nepotřebujeme |
-| Převory souřadnic | primárně **GDAL** (`ogr2ogr`/`gdalwarp`), `proj4` jako záloha/ověření | viz kapitola Souřadnice níže – s EPSG:5514 je třeba opatrnosti (proj4 definice vyžaduje `+towgs84`) |
-| Pipeline – vektor | GDAL/OGR; Overpass dotazy posílané přímo přes HTTP (žádný npm balíček `overpass-api` neexistuje); volitelně Python `osmnx`/`geopandas` pro rychlé experimenty | konverze formátů, řezání, atribuce |
-| Pipeline – terén | `laspy` + SciPy (TIN interpolace) + Rasterio (GeoTIFF) | DMR 5G se distribuuje jako bodové mračno LAZ v S-JTSK; Python wheels umožňují přípravu dat bez samostatné instalace GDAL/PDAL |
-| Pipeline – rastr | GDAL (`gdal_translate`, `gdalwarp`) | ortofoto WMS → dlaždice/přepočet na EPSG:5514 |
+| Jazyk | TypeScript klient, Python pipeline | Python wheels zjednodušují práci s LAZ, souřadnicemi, geometriemi a rastry; spouštění přes `npm run phase1a` |
+| Geodata (klient) | GeoJSON a JSON | klient načítá zpracované soubory z `public/data/prototype/`; generalizace zatím není implementována |
+| Převody souřadnic | PyProj (`pyproj.Transformer`) | EPSG registry a `always_xy`; OSM WGS84 se převádí do EPSG:5514 |
+| Pipeline – vektor | Python XML, Shapely a Overpass HTTP | převod OSM budov (ways i multipolygon relací), ořez a lokální GeoJSON |
+| Pipeline – terén | `laspy` + SciPy (TIN interpolace) | DMR 5G LAZ v S-JTSK se převádí na pravidelnou výškovou mřížku |
+| Pipeline – rastr | Rasterio (GDAL wheels) | ortofoto ČÚZK WMS se reprojektuje do EPSG:5514 bez samostatné instalace GDAL |
 | 3D modely dominant | Blender + export glTF (`.glb`) | standard pro ruční modely |
 | Hosting | GitHub Pages / Netlify | statická data, žádný backend potřeba |
 
@@ -55,17 +54,16 @@ Rozhodnutí:
 1. **Referenční CRS pipeline = EPSG:5514 (S-JTSK / Krovak East North).**
    Je to nativní zobrazení dat ČÚZK (DMR 5G, DMP OK, ortofoto, RÚIAN);
    předejdeme zbytečným převodům a posunům.
-   - `proj4` potřebuje definici **včetně parametrů `+towgs84`** (body-shift
-     WGS84 ↔ S-JTSK), jinak budou OSM (WGS84) a ČÚZK data proti sobě posunutá
-     řádově ~100 m. Raději převádět přes GDAL s ověřeným registrem EPSG.
-2. **Lokální ROS pro three.js**: z EPSG:5514 odečíst počátek (střed =
-   Žižkovo náměstí) → X, Y (metry, osa Y podél severu sítě), Z = výška Bpv.
-   Měřítko 1:1, bez deformací.
-3. **Ostočení sítě**: Krovak má soustavu oproti zeměpisnému severu pootočenou
-   (ve Vlašimi cca o 8°). Kompas i směr slunce (azimut) musí tuto rotaci
-   zohlednit – uložit konstantu do `coords.ts` a ověřit proti orientaci
-   známých objektů na ortofotu.
-4. Výškový systém: **Bpv** (balvodičská výškový systém); rozdíl vůči
+   - Python pipeline používá PyProj/PROJ EPSG registry a převod WGS84 →
+     EPSG:5514 s `always_xy`; ruční definice `proj4` se nepoužívá.
+2. **Lokální ROS pro three.js:** od souřadnic EPSG:5514 se odečte střed
+   výřezu. V datech budov X = E − E₀ a lokální Z = −(N − N₀); ve scéně
+   Three.js je výška osa Y. Terénní výšky jsou relativní k minimu DEM (`baseZ`).
+   Měřítko je 1:1.
+3. **Orientace:** rotace severu sítě zatím není v aplikaci kalibrována;
+   metadata prototypu mají `gridNorthRotationDeg: null`. Ověření zůstává
+   otevřeným úkolem.
+4. Výškový systém: **Bpv** (Balt po vyrovnání); rozdíl vůči
    ETRS89/CDV není pro hru podstatný, ale uvést v metadata.
 
 ## Terén a výšky budov
@@ -73,13 +71,20 @@ Rozhodnutí:
 - **Podklad terénu: DMR 5G** (digitální model reliéfu 5. generace) – TIN
   distribuovaný jako **LAZ** bodové mračno v S-JTSK. Pipeline: `laspy`
   načte body po blocích, SciPy interpoluje TIN → pravidelný DEM → mesh.
-  Rasterio (GDAL wheels) zpracuje ortofoto.
+  Prototyp používá výřez 500 × 500 m s krokem 2 m. Rasterio (GDAL wheels)
+  reprojektuje ortofoto ČÚZK.
   (Starší názvy produktů „DMT5E/DMT10E/DMR AI“ v dokumentaci nepoužívat.)
-- **Výšky budov:** primárně **DMP OK** (digitální model povrchu; starší
-  DMP 1G je na většině území zastaralý a od 1. 1. 2027 se neposkytuje) –
-  výška budovy ≈ (model povrchu − terén) nad půdorysem. Fallback:
-  `height`/`levels × 3 m` z OSM, případně počet podlaží z RÚIAN (nevyplněno
-  všude).
+- **Výšky budov:** prototyp používá OSM `height` nebo `building:levels`
+  (přibližně 3 m na podlaží), jinak předpokládá 2 podlaží. DMP OK ani RÚIAN
+  zatím pipeline nepoužívá; jejich zapojení je budoucí vylepšení.
+- **Střechy a barvy:** zachovávají se dostupné OSM tagy `roof:*`,
+  `building:colour` a `building:material`. Při chybějícím `roof:colour`
+  pipeline vypočte medián RGB pixelů ortofota uvnitř (lehce zúženého)
+  půdorysu. Jde o orientační odhad, který může obsahovat stíny nebo okolní
+  povrchy. Renderer zobrazuje podporované jednoduché tvary; známé nízké
+  obytné budovy do 9 m bez tagu dostanou stylizovanou sedlovou střechu,
+  vyšší budovy plochou. Fasáda používá `building:colour`, jinak méně sytý
+  odstín barvy střechy.
 - **Usazení vrstev na terén** (nejpracnější geometrická část):
   - Silnice, vodu i zeleň pro v1 **vykreslit přímo do textury terénu**
     (rastrová kompozice) – odpadne z-fighting i propadání hran cest do svahu.
@@ -118,55 +123,51 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 
 ```
 ┌─────────────────────────────────────────────┐
-│ src/main.ts             – bootstrap scény   │
-│ src/scene/              – renderer, kamera, │
-│                           světlo, obloha    │
-│ src/layers/terrain.ts   – mesh z DEM        │
-│                         (+ textura s cestami/vodou/zelění) │
-│ src/layers/buildings.ts – extruse obrysů,   │
-│                           vertex attribute buildingId      │
-│ src/layers/water.ts     – vodní plochy (jen pokud 3D)     │
-│ src/layers/poi.ts       – značky obchodů    │
-│ src/layers/landmarks.ts – glTF dominant     │
-│ src/ui/                 – info panel, hledání, přepínače, atribuce │
-│ src/geo/coords.ts       – EPSG:5514 ↔ lokální ROS, rotace severu │
+│ src/main.ts             – renderer, kamera, načtení prototypu │
+│ src/layers/terrain.ts   – mesh terénu + ortofoto textura     │
+│ src/layers/buildings.ts – OSM obrysy, výšky, střechy, barvy   │
+│ src/geo/coords.ts       – pomocný převod EPSG:5514 → ROS       │
+│ tools/phase1a.py        – stažení a zpracování dat prototypu   │
+│ tests/test_phase1a.py   – offline testy datové pipeline       │
 └─────────────────────────────────────────────┘
         ▲ načítá
-/public/data/*.geojson, *.glb, terrain.bin, textures/
-        ▲ generují (TypeScript skripty + GDAL/PDAL CLI)
-/tools/fetch-osm.ts, dem-to-mesh.ts, orthophoto.ts, normalize.ts
+/public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg}
+        ▲ generuje Python pipeline (laspy, SciPy, PyProj, Rasterio, Shapely)
+/tools/phase1a.py
 ```
 
 ## Klíčová technická rozhodnutí (shrnutí)
 
-1. **EPSG:5514 jako kotva celého projektu** (data ČÚZK nativně; OSM převádět
-   přes GDAL s towgs84; lokální ROS = posun o střed Žižkova nám.).
+1. **EPSG:5514 jako kotva projektu** (data ČÚZK nativně; OSM se v prototypu
+   převádí přes PyProj; lokální ROS = posun o střed výřezu).
 2. **Offline pipeline, online jen statika**: stahování i přepočty (včetně
    ortofota) běží předem; prohlížeč nic nestahuje z WMS.
-3. **Jeden jazyk**: TypeScript pro klient i nástroje; externí nástroje (GDAL, PDAL,
-   Blender) volané ze skriptů. Python `geopandas/osmnx` jen jako volitelná
-   záložní cesta pro rychlé experimenty.
-4. **Terén = DMR 5G přes TIN interpolaci; výšky budov = DMP OK minus terén** (fallback
-   levels z OSM, RÚIAN).
+3. **Jazyk podle role:** TypeScript pro webový klient; Python pro offline
+   geodata pipeline, kterou spouští `npm run phase1a`.
+4. **Prototypový terén = DMR 5G přes TIN interpolaci; výšky budov = OSM
+   `height`/`building:levels` nebo jednoduchý odhad.** DMP OK a RÚIAN nejsou
+   zatím implementovány.
 5. **V1 záměrně jednodušší**: „stylized city“, silnice/voda/zeleň v textuře
    terénu, žádné tiles/LOD/DRACO/turf na klientu.
-6. **Státní 3D model budov se střechami (ZMVP, LoD2)** od ČÚZK pro v1
-   nečekáme – celorepubliková hotovost se plánuje do konce 2029; šikmé
-   střechy řešíme stylizovaně z OSM tagů.
+6. **Státní 3D model budov se střechami (ZMVP, LoD2)** zatím není zdrojem
+   prototypu; dostupné OSM tagy a jednoduché výchozí tvary vytvářejí jen
+   stylizované střechy.
 
-## První implementační krok: prototyp 500 × 500 m
+## Implementační krok 1a: prototyp 500 × 500 m (hotovo)
 
 Než stavět celou architekturu, udělat **vertikální řez** na malé oblasti
 kolem hradu/zámku:
 
 - výřez DMR 5G → mesh terénu (`laspy` + SciPy),
 - výřez OSM budov (včetně multipolygon relací!) → extruse,
-- výřez ortofota → textura,
-- vše v EPSG:5514 → lokální ROS; ověřit vzájemné usazení (žádný ~100 m posun,
-  budovy sedí na terénu, orientace severu).
+- výřez ortofota → textura terénu a pomocný odhad barev střech,
+- vše v EPSG:5514 → lokální ROS; půdorysy a ortofoto ověřit v půdorysném
+  pohledu. Orientace severu a přesné výšky zůstávají k ověření.
 
-Tím se ověří body (souřadnice, terén/výšky, usazení vrstev) dřív, než vznikne
-zbytek kódu. Viz Fáze 1a v plánu vývoje.
+Prototyp je implementovaný a spustitelný přes `npm run dev`; příprava dat je
+popsaná v `tools/README.md`. Půdorysy se shodují s ortofotem v půdorysném
+pohledu. Kalibrace severu, přesné výšky a realistické střechy zůstávají
+omezeními; rozšíření na celé město a další vrstvy jsou plánované.
 
 ## Odkazy na reference
 

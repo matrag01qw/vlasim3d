@@ -6,6 +6,12 @@ s AI asistentem).
 
 **Živá verze:** <https://matrag01qw.github.io/vlasim3d/>
 
+Aktuální prototyp fáze 1a pokrývá výřez 500 × 500 m kolem zámku: DMR 5G
+terén, budovy OpenStreetMap a ortofoto ČÚZK. Budovy jsou stylizované 3D
+objekty s odhadovanou výškou, barvou střechy odvozenou z ortofota a
+zjednodušeným tvarem střechy. Celoměstská data, cesty, POI, vyhledávání a
+detailní modely dominant jsou plánované další kroky.
+
 ## Cíl
 
 Vytvořit geograficky věrný, prozkoumatelný 3D model města: terén podle dat ČÚZK,
@@ -18,9 +24,10 @@ Podrobněji: [docs/01-cil.md](docs/01-cil.md), plán vývoje:
 
 ## Technologie
 
-Plánovaně **three.js + Vite + TypeScript**, data zpracovávaná offline skripty
-(Overpass API pro OSM, DMR 5G/ortofoto ČÚZK, zpracování přes GDAL/PDAL), dominanty jako glTF modely.
-Rozbor voleb: [docs/03-technologie.md](docs/03-technologie.md).
+Klient používá **three.js + Vite + TypeScript**. Offline datová pipeline je
+v Pythonu: `laspy`, SciPy, PyProj, Rasterio/GDAL wheels a Shapely; OSM data
+získává přes Overpass. Podrobnosti: [docs/03-technologie.md](docs/03-technologie.md)
+a [návod k přípravě dat](tools/README.md).
 
 ## Data a licence
 
@@ -32,10 +39,9 @@ Podrobnosti ke zdrojům a jejich stažení: [docs/04-datove-zdroje.md](docs/04-d
 
 ## Stav projektu
 
-Aktuálně je dokončena fáze 0 (rozhodnutí o technologii: three.js + Vite +
-TypeScript) a připravuje se prototyp 500 × 500 m kolem zámku (fáze 1a).
-Datový pipeline teprve vznikne – postup je sledován v checklistech
-v `docs/02-plan-vyvoje.md`.
+Fáze 0 a implementační prototyp fáze 1a jsou hotové. Scéna načítá vygenerovaná
+data z `public/data/prototype/`; prototyp zatím není modelem celého města.
+Stav a zbývající práci sleduje [plán vývoje](docs/02-plan-vyvoje.md).
 
 ## Vývoj a nasazení
 
@@ -44,6 +50,16 @@ npm install
 npm run dev      # vývojový server: http://localhost:5173/vlasim3d/
 npm run build    # produkční build do dist/
 ```
+
+Příprava nebo obnova dat:
+
+```
+py -3 -m venv .venv
+.\.venv\Scripts\python -m pip install -r tools/requirements.txt
+npm run phase1a
+```
+
+Podrobný postup je v [tools/README.md](tools/README.md).
 
 Každý push do větve `main` automaticky sestaví projekt a nasadí ho na GitHub
 Pages (workflow [.github/workflows/deploy-pages.yml](.github/workflows/deploy-pages.yml)).

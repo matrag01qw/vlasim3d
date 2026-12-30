@@ -12,7 +12,7 @@ viditelného pokroku).
 
 - [x] Založit adresář `docs` a sepsat cíl + plán (tento dokument).
 - [x] Rozhodnout technologickou volbu (viz [03 – Technologie](03-technologie.md)):
-      **three.js + Vite + TypeScript** + offline pipeline s GDAL/PDAL;
+      klient **three.js + Vite + TypeScript**, offline datová pipeline v Pythonu;
       kotvou je souřadnicový systém EPSG:5514 (S-JTSK). Rozhodnuto 2026-12-30.
 - [x] Inicializovat projekt: Vite + TypeScript skořápka přímo v kořeni repozitáře,
       hotovo 2026-12-30 (`npm run dev` i `npm run build` ověřeny).
@@ -25,9 +25,8 @@ viditelného pokroku).
   /docs/               # dokumentace
   ```
 - [x] Git: `.gitignore` (node_modules, dist, data/raw), commit + push.
-- [x] **Výstup:** prázdná scéna three.js s orbit kamerou a oblohou, spuštění
-      `npm run dev` funguje. (Dočasná zelená podlaha s mřížkou; mesh terénu
-      z DMR 5G dodá fáze 1a.)
+- [x] **Výstup:** spustitelná scéna three.js s orbit kamerou a oblohou,
+      původně s pomocnou mřížkou. Terén a vrstvy dodává prototyp fáze 1a.
 
 ## Fáze 1a – Prototyp 500 × 500 m kolem zámku (2–3 dny) ⭐
 
@@ -35,30 +34,37 @@ viditelného pokroku).
 architektura celého města (viz [03 – Technologie](03-technologie.md),
 sekce „První implementační krok“).
 
-- [x] Inicializovat Vite + TS skořápku s three.js scénou a orbit kamerou
-      (realizováno v rámci fáze 0, hotovo 2026-12-30).
-- [ ] Výřez **DMR 5G** (LAZ) kolem hradu/zámku → TIN interpolace → DEM (EPSG:5514)
-      → mesh terénu v lokálním ROS.
-- [ ] Výřez OSM budov (pozor: i budovy zadané jako **multipolygon relace**)
-      → extruse v klientovi; dostupné tagy výšky/barvy/tvaru střechy,
-      základna budovy v nejnižším bodě terénu pod půdorysem.
-- [ ] Výřez ortofota ČÚZK (~1 m/px, offline stažení) → textura terénu.
-- [ ] Ověřit: žádné ~100 m posunuty mezi OSM a ČÚZK vrstvami (převod přes GDAL
-      s towgs84), rotace severu sítě (~8°) vs. zeměpisný sever, kolmé stěny
-      budov, budovy „sedí“ na terénu i na ortofotu.
-- [ ] **Výstup:** malá, ale geodeticky věrná scéna; rozhodnutí o CRS a pipeline
-      potvrzena nebo opravena.
+- [x] Inicializovat Vite + TypeScript scénu s orbit kamerou (fáze 0).
+- [x] Stáhnout DMR 5G LAZ mapové listy z indexu ATOM ČÚZK/OpenZU, oříznout
+      bodová data k výřezu a interpolovat DEM přes `laspy` + SciPy TIN.
+- [x] Načíst OSM budovy z Overpass včetně multipolygon relací, převést
+      WGS84 → EPSG:5514 přes PyProj a uložit lokální GeoJSON.
+- [x] Stáhnout ortofoto ČÚZK přes WMS, reprojektovat na EPSG:5514 a použít
+      jako texturu terénu.
+- [x] Vykreslit terén a budovy; výšku základu budovy vzorkovat z terénu.
+      Dostupné OSM tagy pro výšku, barvy a tvary střech doplnit odhadem;
+      nízkým budovám bez tagu se přidává stylizovaná sedlová střecha.
+- [x] Ověřit vzájemné umístění půdorysů a ortofota v aktuálním výřezu.
+- [ ] Zkalibrovat orientaci lokálního severu vůči zeměpisnému severu a dále
+      ověřit výškové/obrazové usazení; přesnost střech je zatím stylizovaná.
+- [x] **Výstup:** spustitelný prototyp 500 × 500 m, data v
+      `public/data/prototype/`, stažení a zpracování popisuje `tools/README.md`.
+
+Prototyp fáze 1a je hotov; nezačaté položky níže se týkají rozšíření na celé
+město nebo funkcí, které prototyp zatím nemá.
 
 ## Fáze 1 – Datový pipeline: OpenStreetMap (3–5 dní)
 
-**Cíl:** automatizovaně stáhnout a zpracovat data OSM pro celé město.
+**Stav:** OSM stahování a převod budov fungují pro prototyp 1a. Zbývá rozšířit
+pipeline na celé město a přidat další vrstvy.
 
 - [ ] Definovat bounding box / polygon města Vlašim (přes Nominatim / Overpass).
-- [ ] Stažení přes **Overpass API** přímo HTTP dotazem z TS skriptu
-      (`tools/fetch-osm.ts`): budovy (way i relace/multipolygony!), cesty,
+- [ ] Stažení přes **Overpass API** HTTP dotazem z Python nástroje:
+      budovy (way i relace/multipolygony!), cesty,
       vodstvo, zeleň, POI (obchody/sluzby) – viz opravený dotaz v doc 04.
-- [ ] Zpracování do GeoJSONu (`tools/osm-to-geojson.ts`): převod WGS84 →
-      EPSG:5514 → lokální ROS (střed = Žižkovo náměstí) přes GDAL, generalizace.
+- [ ] Rozšířit současný převod budov do lokálního GeoJSONu na všechny vrstvy
+      města; převod souřadnic provádí PyProj, následně případně přidat
+      generalizaci.
 - [ ] Výšky budov: primárně z DMP OK (povrch − terén nad půdorysem); fallback
       `height` → `levels × 3 m` → odhad podle typu/plochy; volitelně podlaží z RÚIAN.
 - [ ] Uložení zpracovaného datasetu do `/public/data/` (+ verze, datum, metadata).
@@ -66,12 +72,13 @@ sekce „První implementační krok“).
 
 ## Fáze 2 – Terén (DMR 5G) a ortofoto z ČÚZK (3–5 dní)
 
-**Cíl:** reliéf krajiny odpovídající realitě (rozšíření prototypu z Fáze 1a
-na celé město).
+**Stav:** DMR 5G a ortofoto jsou zpracovány pro prototypový výřez.
+Následující úkoly rozšiřují pokrytí a zlepšují vrstvy pro celé město.
 
-- [ ] Stáhnout DMR 5G (LAZ, S-JTSK) pro bbox města; zpracovat přes **PDAL**
+- [ ] Stáhnout DMR 5G (LAZ, S-JTSK) pro bbox města; zpracovat přes
+      `laspy` + SciPy TIN
       → DEM rastr (mřížka 5–10 m); fallback: Copernicus DEM GLO-30.
-- [ ] Převést DEM na mesh terénu (`tools/dem-to-mesh.ts`).
+- [ ] Rozšířit generování DEM a mesh terénu na celé území.
 - [ ] Silnice, vodu a zeleň pro v1 vykreslit **do textury terénu**
       (rastrová kompozice) – odpadne z-fighting a propadání do svahu.
 - [ ] Ortofoto ČÚZK (~1 m/px pro město, ~20 cm/px jen výřez centra) jako
@@ -83,8 +90,10 @@ na celé město).
 
 **Cíl:** město vypadá jako město.
 
-- [ ] Vytvořit 3D geometrii budov z obrysů + výšek (ExtrudeGeometry; šikmé
-      střechy stylizovaně tam, kde `building:levels`/typ dovoluje).
+- [x] Pro prototyp vytvořit 3D geometrii budov z obrysů a odhadovaných výšek;
+      nízké budovy mají stylizované sedlové střechy a barvy z ortofota.
+- [ ] Rozšířit vykreslení budov na celoměstská data a ladit materiály,
+      střechy a výšky podle kvality dostupných dat.
 - [ ] Materiály a barvy podle funkce budovy (bydlení, občanská vybavenost,
       průmysl, hrad/zámek).
 - [ ] Silnice/chodníky: v1 jako součást textury terénu; samostatné 3D pásky

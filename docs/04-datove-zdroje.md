@@ -46,23 +46,36 @@ Vše je připraveno tak, aby pipeline šel spustit opakovaně (obnova dat).
 **Zpracování:** viz Fáze 1 plánu. Výsledkem `buildings.geojson`, `roads.geojson`,
 `poi.geojson`, `water.geojson`, `green.geojson` v lokálních souřadnicích.
 
-**Atribuce:** „© přispěvatelé OpenStreetMap, licence ODbL“ viditelně v UI
-a v souboru `/public/data/ATTRIBUTION.txt`. Upravená data (pro hru zjednodušená)
-zdokumentovat; pokud je zpřístupníme ke stažení, pod licencí ODbL.
+**Implementováno pro prototyp 1a:** `tools/phase1a.py` stáhne přes Overpass
+budovy v XML i s uzly a členy multipolygon relací. Budovy se reprojektují
+WGS84 → EPSG:5514 přes PyProj, oříznou se na prototypový výřez a uloží jako
+`public/data/prototype/buildings.geojson`. Přenáší se dostupné `height`,
+`building:levels`, `building:colour`, `building:material` a vybrané tagy
+`roof:*`. Chybějící barva střechy se odhaduje mediánem pixelů ortofota uvnitř
+lehce zúženého půdorysu. Jde o vizuální odhad, ne o spolehlivě rozpoznanou
+barvu střechy; kolmý snímek neposkytuje barvu fasády.
+
+**Atribuce:** při publikaci aplikace je potřeba uvést „© přispěvatelé
+OpenStreetMap, licence ODbL“ viditelně v UI a v souboru
+`/public/data/ATTRIBUTION.txt`. Tyto atribuce zatím nejsou v prototypu plně
+doplněné. Upravená data zdokumentovat; pokud je zpřístupníme ke stažení,
+pod licencí ODbL.
 
 ## 2. ČÚZK – terén a povrch (DMR 5G, DMP OK) – CC BY 4.0
 
-**Co potřebujeme:** digitální model reliéfu **DMR 5G** pro bbox Vlašimi
-(podklad terénu) a digitální model povrchu **DMP OK** (z něj výšky budov =
-povrch − terén nad půdorysem).
+**Pro prototyp:** digitální model reliéfu **DMR 5G** jako podklad terénu.
+Digitální model povrchu **DMP OK** by mohl v budoucnu zpřesnit výšky budov
+(povrch − terén nad půdorysem), v aktuální pipeline se ale nepoužívá.
 
 **Jak získat:**
 
 - **DMR 5G** je TIN distribuovaný jako bodové mračno **LAZ v S-JTSK
-  (EPSG:5514)**, výšky Bpv – *ne* GeoTIFF. Ke stažení přes geoportal.cuzk.cz
-  (Data200 / Data100 dle dostupnosti), zpracování nástrojem **PDAL**
-  (`pdal translate` → raster přes `writers.gdal`), případně GDAL.
-- **DMP OK** (Open Data KE) – nahrazuje starší DMP 1G, který se od
+  (EPSG:5514)**, výšky Bpv – *ne* GeoTIFF. Prototyp vybírá mapové listy
+  z ATOM indexu ČÚZK a stahuje LAZ ZIPy z OpenZU. `laspy` načítá body po
+  blocích, SciPy je interpoluje metodou Delaunay TIN do pravidelné mřížky.
+  Není potřeba samostatná instalace PDAL/GDAL.
+- **DMP OK** (Open Data KE) může být budoucím zdrojem výšek; nahrazuje starší
+  DMP 1G, který se od
   1. 1. 2027 neposkytuje a je na většině území zastaralý.
 - Portal **geoportal.cuzk.cz** – metadata a služby (WMS/WFS); ověřit si
   aktuální produkty ve vybraném roce (starší označení „DMT5E/DMT10E“ apod.
@@ -72,22 +85,25 @@ povrch − terén nad půdorysem).
   - Open Topo Data API.
   V takovém případě v atribuci uvést skutečný zdroj + ČÚZK pro ostatní vrstvy.
 
-**Zpracování:** LAZ → `laspy` + SciPy TIN interpolace → DEM (EPSG:5514) → mesh terénu
-(`tools/dem-to-mesh.ts`, mřížka 5–10 m). Výškový systém Bpv zaznamenat
-v metadatech.
+**Zpracování:** LAZ → `laspy` + SciPy TIN interpolace → DEM (EPSG:5514) →
+mesh terénu (`src/layers/terrain.ts`). Prototypový výřez má krok mřížky 2 m;
+výškový systém Bpv se zaznamenává v metadatech.
 
 ## 3. ČÚZK – ortofotomapy – CC BY 4.0
 
-- WMS služba Orthophoto (geoportal ČÚZK); dlaždice přes `gdal` stáhnout
-  **offline** (pro „online jen statika“) v EPSG:5514 – rozlišení ~1 m/px
-  pro celé město, ~20 cm/px jen pro výřez centra (~1 × 1 km);
-  20cm/px rastr na celých 5 km by překročil limity WebGL textur.
-- Použití: textura terénu/střech v „realistickém“ módu; referenční
-  podklad pro ruční modelování dominant a kontrolu usazení vrstev.
+- Prototyp stahuje výřez z WMS Orthophoto ČÚZK do 800 × 800 px v EPSG:4326
+  a převádí ho Rasteriem do EPSG:5514 jako texturu 500 × 500 px (přibližně
+  1 m/px). Surový obrázek se ukládá do ignorovaného `data/raw/phase1a/`,
+  zpracovaný do `public/data/prototype/orthophoto.jpg`.
+- Pro celé město bude nutné výstup dělit na menší textury/dlaždice; 20 cm/px
+  je vhodné pouze pro malý výřez kvůli limitům WebGL textur a paměti.
+- Použití v prototypu: textura terénu a pomocný zdroj pro odhad barev střech;
+  také referenční podklad pro kontrolu půdorysného usazení. Barvy fasád z něj
+  odvodit nelze.
 
 ## 4. ČÚZK – adresy (RÚIAN) – CC BY 4.0
 
-- **RÚIAN** (róian.cuzk.cz) – CSV/XML exporty: adresy, části obce, KO.
+- **RÚIAN** (ruian.cuzk.cz) – CSV/XML exporty: adresy, části obce, KO.
 - Pro vyhledávání stačí zjednodušený index: název + souřadnice + část obce.
 - Propojení s OSM budovami přes nearest-point matching (turf).
 
@@ -104,23 +120,21 @@ v metadatech.
 ## Úložiště dat v repozitáři
 
 ```
-/public/data/
-  ATTRIBUTION.txt          # licenční texty + datum stažení
-  metadata.json            # bbox, EPSG:5514 počátek + rotace severu, verze zdrojů
-  buildings.geojson
-  roads.geojson
-  poi.geojson
-  water.geojson
-  green.geojson
-  terrain.bin | terrain.glb
-  landmarks/hrad-zamek.glb, kostel-sv-jilji.glb, vodojem.glb  # hrad+zámek = jeden objekt
+/public/data/prototype/
+  metadata.json            # bbox, EPSG:5514 počátek, zdroje a parametry
+  buildings.geojson        # OSM budovy a odhadované roofColor
+  terrain.json             # výšková mřížka DMR 5G
+  orthophoto.jpg           # ortofoto jako textura terénu
 ```
 
-Surová stažená data (`/data-raw/`) jsou mimo Git (`.gitignore`); pipeline je umí
-znovu stáhnout a zpracovat.
+Surová stažená data (`data/raw/phase1a/`) jsou mimo Git (`.gitignore`).
+`npm run phase1a` ukládá jejich zpracované výstupy do
+`public/data/prototype/`; návod včetně obnovy cache je v `tools/README.md`.
 
 ## Aktualizace dat
 
-- OSM: znovu spustit Overpass dotaz (doporučeně 1× měsíčně), diff nepotřebujeme.
-- ČÚZK: DMR 5G/DMP OK se mění zřídka; ortofoto 1× ročně dle vydání.
+- Prototypová data OSM i ČÚZK lze obnovit příkazem `npm run phase1a`;
+  `--force` vynutí stažení i existujících surových souborů.
+- OSM: obnovovat podle potřeby, s ohledem na pravidla Overpass API.
+- ČÚZK: DMR 5G se mění zřídka; ortofoto se aktualizuje podle vydání ČÚZK.
 - RÚIAN: adresa se nemění často; aktualizace 1× čtvrtletně.

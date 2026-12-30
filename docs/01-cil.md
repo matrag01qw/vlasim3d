@@ -20,6 +20,10 @@ Cílem je model, který:
 - **je hravý a prozkoumatelný** – volný let kamerou, teleport na vybraná místa,
   den/noc nebo jiné vizuální módy, později např. režim „průvodce městem“.
 
+**Aktuální stav:** implementovaný prototyp fáze 1a pokrývá výřez 500 × 500 m
+kolem zámku. Obsahuje DMR 5G, OSM budovy a ortofoto; jejich rozšíření na celé
+město a další funkce zůstávají cílem, nikoli hotovou součástí prototypu.
+
 ## Datové zdroje a licence
 
 | Data | Zdroj | Licence | Poznámka |
@@ -49,10 +53,9 @@ Cílem je model, který:
 
 - extrakce a příprava dat pro město Vlašim a bezprostřední okolí (~5 × 5 km),
 - terén z DMR 5G ČÚZK (fallback: Copernicus DEM GLO-30),
-- budovy: obrysy z OSM (i multipolygon relace) + výšky primárně z rozdílu
-  DMP OK − DMR 5G, fallback atributy (`height`, `levels`), doplněné odhadem
-  (typ + plocha půdorysu), jednoduché materiály lišící funkce (bydlení, občanská
-  vybavenost, průmysl),
+- budovy: obrysy z OSM (i multipolygon relace) + plánované výšky primárně
+  z rozdílu DMP OK − DMR 5G. Prototyp fáze 1a zatím používá OSM `height` /
+  `building:levels` nebo jednoduchý výchozí odhad a stylizované střechy,
 - dopravní síť: třídy cest (dalnice/silnice/ulice/stezky), mosty, tunely základní,
 - zeleně, vodstvo (Blanice, rybníky),
 - POI obchodů a služeb jako interaktivní značky s informacemi z OSM,
