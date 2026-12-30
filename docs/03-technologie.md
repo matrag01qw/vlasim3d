@@ -154,9 +154,10 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
    prototypu; dostupné OSM tagy a jednoduché výchozí tvary vytvářejí jen
    stylizované střechy.
 7. **Dominanty:** `landmarks.json` definuje kotvu v EPSG:5514, natočení a
-   parametrická křídla/věže. Vykreslovač je usazuje na DMR 5G a podle
-   `hideBuildingIds` nahradí odpovídající OSM model; zámek Vlašim je první
-   stylizovaný, přibližný příklad.
+   přesný OSM plášť a parametrická křídla/věže. Vykreslovač je usazuje na
+   DMR 5G a skryje nahrazený OSM model; zámek Vlašim je první stylizovaný,
+   přibližný příklad. Postup práce s předlohami popisuje
+   [05 – Modelování dominant](05-modelovani-dominant.md).
 
 ## Implementační krok 1a: prototyp 500 × 500 m (hotovo)
 

@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { LocalOrigin } from './geo/coords';
 import { TerrainLayer, type TerrainData } from './layers/terrain';
-import { BuildingsLayer } from './layers/buildings';
+import { BuildingsLayer, type BuildingGeoJson } from './layers/buildings';
 import { LandmarksLayer, type LandmarkData } from './layers/landmarks';
 
 /**
@@ -88,7 +88,7 @@ async function loadPrototype(): Promise<void> {
       sources?: { orthophoto?: string };
     };
     const terrainData = await terrainResponse.json() as TerrainData;
-    const buildingsData = await buildingsResponse.json();
+    const buildingsData = await buildingsResponse.json() as BuildingGeoJson;
     const landmarksData = await landmarksResponse.json() as LandmarkData;
 
     const terrain = new TerrainLayer(terrainData, metadata.origin);
@@ -103,6 +103,7 @@ async function loadPrototype(): Promise<void> {
 
     const landmarks = new LandmarksLayer(
       landmarksData,
+      buildingsData,
       metadata.origin,
       terrain,
     );

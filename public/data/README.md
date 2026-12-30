@@ -11,10 +11,12 @@
   sytý odstín z barvy střechy.
 - `terrain.json` – pravidelná DMR 5G mřížka lokálních výšek,
 - `orthophoto.jpg` – ortofoto reprojektované na výřez terénu.
-- `landmarks.json` – ručně sestavené dominanty v EPSG:5514; jejich díly
-  (křídla a věže) se skládají parametricky a `hideBuildingIds` skryje
-  nahrazené OSM budovy. Soubor slouží jako vzor pro další vlastní modely.
+- `landmarks.json` – ručně sestavené dominanty v EPSG:5514; `shell` převezme
+  přesný půdorys vybrané OSM budovy a díly `components` (křídla a věže)
+  popisují stylizovanou skladbu. Nahrazené budovy se skryjí, aby se model
+  neduplikoval. Postup a kontrola jsou v
+  [05 – Modelování dominant](../../docs/05-modelovani-dominant.md).
 
-Výška zámeckých křídel je odhadnutá na přibližně 12 m včetně střechy,
-věž je vyšší. Model je stylizovaný a jeho geometrie není přesným zaměřením
-skutečné stavby.
+Výška zámeckých křídel je odhadnutá na přibližně 12–13 m včetně střechy,
+hodinová věž dosahuje zhruba 21 m. Výšky jsou odhady z referenční fotografie,
+nikoli zaměřené hodnoty.

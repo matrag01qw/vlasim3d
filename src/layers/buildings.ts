@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { TerrainLayer } from './terrain';
 
-interface GeoJsonFeature {
+export interface GeoJsonFeature {
   geometry: {
     type: 'Polygon' | 'MultiPolygon';
     coordinates: number[][][] | number[][][][];
@@ -9,7 +9,7 @@ interface GeoJsonFeature {
   properties?: Record<string, unknown>;
 }
 
-interface BuildingGeoJson {
+export interface BuildingGeoJson {
   type: 'FeatureCollection';
   features: GeoJsonFeature[];
 }
