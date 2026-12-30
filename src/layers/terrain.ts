@@ -67,7 +67,7 @@ export class TerrainLayer {
     const left = this.mesh.position.x - width / 2;
     const top = this.mesh.position.z - height / 2;
     const localX = x - left;
-    const localZ = top - z;
+    const localZ = z - top;
     const column = localX / this.data.spacingX;
     const row = localZ / this.data.spacingY;
 
