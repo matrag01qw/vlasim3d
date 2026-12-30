@@ -105,6 +105,64 @@ class LocalDataProcessingTests(unittest.TestCase):
         self.assertEqual(float(dem["elevations"][1, 1]), 3)
         self.assertTrue(np.isfinite(dem["elevations"]).all())
 
+    def test_keeps_osm_roof_and_building_tags(self):
+        properties = phase1a.building_properties(
+            "way/1",
+            {
+                "building": "house",
+                "building:colour": "white",
+                "building:material": "brick",
+                "building:levels": "2",
+                "height": "8.5",
+                "roof:colour": "#aabbcc",
+                "roof:height": "2",
+                "roof:levels": "1",
+                "roof:material": "tiles",
+                "roof:shape": "gabled",
+                "roof:direction": "90",
+                "irrelevant": "ignored",
+            },
+        )
+
+        self.assertEqual(properties["roof:shape"], "gabled")
+        self.assertEqual(properties["roof:colour"], "#aabbcc")
+        self.assertEqual(properties["building:colour"], "white")
+        self.assertNotIn("irrelevant", properties)
+
+    def test_samples_roof_color_from_orthophoto_pixels(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            image_path = root / "orthophoto.jpg"
+            with MemoryFile() as memory:
+                with memory.open(
+                    driver="JPEG",
+                    width=20,
+                    height=20,
+                    count=3,
+                    dtype="uint8",
+                ) as image:
+                    image.write(np.full((3, 20, 20), 128, dtype=np.uint8))
+                image_path.write_bytes(memory.read())
+
+            features = [
+                {
+                    "type": "Feature",
+                    "properties": {"id": "way/1"},
+                    "geometry": {
+                        "type": "Polygon",
+                        "coordinates": [[[-5, -5], [5, -5], [5, 5], [-5, 5], [-5, -5]]],
+                    },
+                }
+            ]
+            sampled = phase1a.sample_roof_colors(
+                features,
+                image_path,
+                {"west": -10, "south": -10, "east": 10, "north": 10},
+            )
+
+        self.assertEqual(sampled, 1)
+        self.assertEqual(features[0]["properties"]["roofColor"], "#808080")
+
     def test_joins_open_multipolygon_members_and_keeps_inner_hole(self):
         nodes = {
             "1": (14.89, 49.70),

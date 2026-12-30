@@ -5,6 +5,8 @@
 Pipeline používá index ATOM ČÚZK k výběru mapových listů DMR 5G, stáhne
 příslušné LAZ ZIPy přímo z OpenZU, stáhne budovy OSM v XML (včetně členů
 multipolygon relací), ortofoto WMS a lokálně je převede na data scény.
+Používá dostupné OSM tagy pro výšku, barvu a tvar střechy; pokud barva
+střechy chybí, zkusí ji odhadnout z ortofota uvnitř půdorysu budovy.
 Výstupy jsou ukládány do `public/data/prototype/`; surové soubory zůstávají
 v ignorovaném `data/raw/phase1a/`.
 
