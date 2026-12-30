@@ -37,7 +37,8 @@ nahrazovat skutečné rozmístění částí symetrickým nebo pravidelným mode
 
 Pro zámek Vlašim je tento postup použit v
 `public/data/prototype/landmarks.json`: hlavní nádvoří obklopené třemi
-třípodlažními křídly s rizalitem, zadní (jižní) nádvoří s pavilony, nižší východní křídlo
+třípodlažními křídly s rizalitem, zadní (jižní) nádvoří s pavilony uzavřené
+přízemním vnějším křídlem, nižší východní křídlo
 s vikýři, hodinová věž s bání a okrouhlá věž s kuželovou střechou. Test
 `tests/test_landmarks.py` kontroluje kotvu, že každý díl stojí na
 nahrazených OSM půdorysech a model je pokrývá, polohu obou věží a že

@@ -22,7 +22,8 @@
   [05 – Modelování dominant](../../docs/05-modelovani-dominant.md).
 
 Zámecká křídla mají odhadem 13–13,5 m k okapu (3 podlaží) a valbové střechy
-se sklonem 45°, východní křídla 2 podlaží; hodinová věž má s bání a lucernou
+se sklonem 45°, východní křídla 2 podlaží, vnější jižní křídlo zadního nádvoří
+je jen přízemní (asi 4 m k okapu); hodinová věž má s bání a lucernou
 zhruba 34 m nad nádvořím. Vlašimská brána (vstup do zámeckého parku) má
 přízemí s průjezdem asi 6 m, patro do 10,5 m a čtyři věžičky s cimbuřím
 zhruba 14 m. Kostel sv. Jiljí má loď s okapem asi 9 m a hřebenem 17 m,

@@ -70,8 +70,8 @@
           "from": [-39.6, -25.6],
           "to": [16.08, -50.5],
           "width": 8.0,
-          "wallHeight": 10.5,
-          "floors": 3,
+          "wallHeight": 4,
+          "floors": 1,
           "wallColor": "#efede6",
           "baseOffset": 1.2
         },
