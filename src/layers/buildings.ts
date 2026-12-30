@@ -33,6 +33,13 @@ function colorValue(value: unknown): THREE.ColorRepresentation | undefined {
   return undefined;
 }
 
+function mutedColor(value: THREE.ColorRepresentation): THREE.Color {
+  const color = new THREE.Color(value);
+  const hsl = { h: 0, s: 0, l: 0 };
+  color.getHSL(hsl);
+  return color.setHSL(hsl.h, hsl.s * 0.55, hsl.l);
+}
+
 function numericValue(value: unknown): number | undefined {
   if (typeof value !== 'number' && typeof value !== 'string') return undefined;
   const parsed = Number.parseFloat(String(value).replace(',', '.'));
@@ -227,16 +234,46 @@ export class BuildingsLayer {
         const totalHeight =
           numericValue(properties.height) ??
           (numericValue(properties.levels) ?? 2) * 3;
-        const shapeName =
+        const taggedShape =
           typeof properties['roof:shape'] === 'string'
             ? properties['roof:shape'].toLowerCase()
-            : 'flat';
+            : undefined;
+        const shapeName =
+          taggedShape ??
+          (totalHeight <= 9 &&
+          (numericValue(properties.height) !== undefined ||
+            numericValue(properties.levels) !== undefined ||
+            [
+              'house',
+              'detached',
+              'semidetached_house',
+              'bungalow',
+              'cabin',
+              'hut',
+              'shed',
+              'garage',
+              'residential',
+            ].includes(String(properties.building ?? '')))
+            ? 'gabled'
+            : 'flat');
+        const normalizedShape =
+          shapeName === 'half-hipped' || shapeName === 'mansard'
+            ? 'hipped'
+            : shapeName;
         const roofHeight =
           numericValue(properties['roof:height']) ??
           ((numericValue(properties['roof:levels']) ?? 0) * 3 ||
             (shapeName === 'flat' ? 0 : 2));
-        const pitched = ['gabled', 'hipped', 'pyramidal'].includes(shapeName);
-        const actualRoofHeight = pitched
+        const roof =
+          polygon.length === 1
+            ? createPitchedRoof(
+                ringValues(outer),
+                normalizedShape,
+                Math.min(roofHeight, totalHeight * 0.6),
+                roofDirection(properties['roof:direction']),
+              )
+            : undefined;
+        const actualRoofHeight = roof
           ? Math.min(roofHeight, totalHeight * 0.6)
           : 0;
         const wallHeight = Math.max(0.5, totalHeight - actualRoofHeight);
@@ -247,59 +284,37 @@ export class BuildingsLayer {
         });
         geometry.rotateX(Math.PI / 2);
 
-        const wallColor =
-          colorValue(properties['building:colour']) ?? 0xb9aa92;
         const roofColor =
           colorValue(properties['roof:colour']) ??
           colorValue(properties.roofColor) ??
-          wallColor;
+          0xb9aa92;
+        const wallColor =
+          colorValue(properties['building:colour']) ?? mutedColor(roofColor);
         const roofMaterial = new THREE.MeshStandardMaterial({
           color: roofColor,
           roughness: 0.86,
           side: THREE.DoubleSide,
         });
+        const wallMaterial = new THREE.MeshStandardMaterial({
+          color: wallColor,
+          roughness: 0.86,
+        });
         const mesh = new THREE.Mesh(
           geometry,
-          [
-            new THREE.MeshStandardMaterial({
-              color: wallColor,
-              roughness: 0.86,
-            }),
-            pitched
-              ? new THREE.MeshStandardMaterial({
-                  color: wallColor,
-                  roughness: 0.86,
-                })
-              : roofMaterial,
-          ],
+          roof ? [wallMaterial, wallMaterial] : [roofMaterial, wallMaterial],
         );
         mesh.position.y = baseHeight + wallHeight;
         mesh.userData.building = properties;
         this.group.add(mesh);
 
-        if (pitched && !polygon.slice(1).length) {
-          const roof = createPitchedRoof(
-            ringValues(outer),
-            shapeName,
-            actualRoofHeight,
-            roofDirection(properties['roof:direction']),
-          );
-          if (roof) {
-            const roofMesh = new THREE.Mesh(roof.surfaces, roofMaterial);
-            roofMesh.position.y = baseHeight + wallHeight;
-            this.group.add(roofMesh);
-            if (roof.gables) {
-              const gableMesh = new THREE.Mesh(
-                roof.gables,
-                new THREE.MeshStandardMaterial({
-                  color: wallColor,
-                  roughness: 0.86,
-                  side: THREE.DoubleSide,
-                }),
-              );
-              gableMesh.position.y = baseHeight + wallHeight;
-              this.group.add(gableMesh);
-            }
+        if (roof) {
+          const roofMesh = new THREE.Mesh(roof.surfaces, roofMaterial);
+          roofMesh.position.y = baseHeight + wallHeight;
+          this.group.add(roofMesh);
+          if (roof.gables) {
+            const gableMesh = new THREE.Mesh(roof.gables, wallMaterial);
+            gableMesh.position.y = baseHeight + wallHeight;
+            this.group.add(gableMesh);
           }
         }
       });
