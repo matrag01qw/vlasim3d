@@ -21,7 +21,7 @@ pokrývá prototypový výřez 500 × 500 m; rozšíření na celé město je pl
 | Pipeline – vektor | Python XML, Shapely a Overpass HTTP | převod OSM budov (ways i multipolygon relací), ořez a lokální GeoJSON |
 | Pipeline – terén | `laspy` + SciPy (TIN interpolace) | DMR 5G LAZ v S-JTSK se převádí na pravidelnou výškovou mřížku |
 | Pipeline – rastr | Rasterio (GDAL wheels) | ortofoto ČÚZK WMS se reprojektuje do EPSG:5514 bez samostatné instalace GDAL |
-| 3D modely dominant | Blender + export glTF (`.glb`) | standard pro ruční modely |
+| 3D modely dominant | datový JSON + parametrická geometrie three.js | křídla a věže lze upravovat bez Blenderu; později lze doplnit glTF |
 | Hosting | GitHub Pages / Netlify | statická data, žádný backend potřeba |
 
 ### Alternativy a proč (zatím) ne
@@ -126,12 +126,13 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 │ src/main.ts             – renderer, kamera, načtení prototypu │
 │ src/layers/terrain.ts   – mesh terénu + ortofoto textura     │
 │ src/layers/buildings.ts – OSM obrysy, výšky, střechy, barvy   │
+│ src/layers/landmarks.ts – parametrické modely dominant       │
 │ src/geo/coords.ts       – pomocný převod EPSG:5514 → ROS       │
 │ tools/phase1a.py        – stažení a zpracování dat prototypu   │
 │ tests/test_phase1a.py   – offline testy datové pipeline       │
 └─────────────────────────────────────────────┘
         ▲ načítá
-/public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg}
+/public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg,landmarks.json}
         ▲ generuje Python pipeline (laspy, SciPy, PyProj, Rasterio, Shapely)
 /tools/phase1a.py
 ```
@@ -152,6 +153,10 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 6. **Státní 3D model budov se střechami (ZMVP, LoD2)** zatím není zdrojem
    prototypu; dostupné OSM tagy a jednoduché výchozí tvary vytvářejí jen
    stylizované střechy.
+7. **Dominanty:** `landmarks.json` definuje kotvu v EPSG:5514, natočení a
+   parametrická křídla/věže. Vykreslovač je usazuje na DMR 5G a podle
+   `hideBuildingIds` nahradí odpovídající OSM model; zámek Vlašim je první
+   stylizovaný, přibližný příklad.
 
 ## Implementační krok 1a: prototyp 500 × 500 m (hotovo)
 
