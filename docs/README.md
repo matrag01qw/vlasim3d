@@ -14,15 +14,22 @@ Interaktivní 3D model města Vlašim běžící v prohlížeči, postavený met
 
 ## Stav projektu
 
-- **Aktuální fáze:** 1a – prototyp 500 × 500 m kolem zámku (Fáze 0 dokončena:
-  technologie odsouhlasena – three.js + Vite + TypeScript, EPSG:5514)
-- **Další krok:** stažení a zpracování dat pro prototyp (DMR 5G přes PDAL,
-  OSM budovy včetně multipolygonů, ortofoto) a ověření usazení vrstev na terén
+- **Hotovo:** fáze 0 a datový/rendererový řez fáze 1a pro oblast 500 × 500 m
+  kolem zámku. Aplikace zobrazuje DMR 5G, OSM budovy a ortofoto ČÚZK;
+  budovy mají odhadované výšky, barvy střech z ortofota a stylizované střechy.
+- **Aktuální stav:** prototyp fáze 1a je spustitelný přes `npm run dev`.
+  Postup stahování a zpracování dat popisuje [návod k nástrojům](../tools/README.md).
+- **Omezení:** tvar střech a barvy fasád nejsou v OSM plošně dostupné.
+  Známé nízké obytné budovy proto dostávají stylizovanou sedlovou střechu
+  a fasáda méně sytý odstín barvy odhadnuté střechy; výšky jsou odhadované z OSM,
+  nikoli z DMP OK. Pokrytí celého města, další vrstvy a UI ještě nejsou hotové.
+- **Další krok:** ověřit a vylepšit vzhled prototypu a poté rozšířit datovou
+  pipeline na celé město.
 
 ## Krátká rekapitulace zdrojů a licencí
 
 - Budovy, ulice a obchody: © přispěvatelé OpenStreetMap, licence ODbL
-- Výšky terénu, letecké snímky a adresy: © ČÚZK, licence CC BY 4.0
+- Výšky terénu a ortofoto: © ČÚZK, licence CC BY 4.0
   (data jsou pro hru upravená)
-- Známější budovy dotvořeny podle fotek z Wikimedia Commons (evidence licencí
-  bude vedena v `docs/zdroje-fotek.md`)
+- Známější budovy se podle fotek z Wikimedia Commons teprve plánují;
+  evidence použitých snímků a licencí bude vedena v `docs/zdroje-fotek.md`.
