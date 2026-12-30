@@ -200,8 +200,12 @@ export class BuildingsLayer {
   constructor(
     data: BuildingGeoJson,
     terrain: TerrainLayer | null,
+    hiddenBuildingIds: ReadonlySet<string> = new Set(),
   ) {
     data.features.forEach((feature) => {
+      const id = feature.properties?.id;
+      if (typeof id === 'string' && hiddenBuildingIds.has(id)) return;
+
       const polygons =
         feature.geometry.type === 'Polygon'
           ? [feature.geometry.coordinates as number[][][]]

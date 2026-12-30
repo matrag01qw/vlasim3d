@@ -120,10 +120,12 @@ Následující úkoly rozšiřují pokrytí a zlepšují vrstvy pro celé město
 
 - [ ] Vybrat a stáhnout referenční fotky dominant z Wikimedia Commons
       (evidence licence do `docs/zdroje-fotek.md`).
-- [ ] Vytvořit zjednodušené 3D modely (glTF) klíčových staveb:
-      **hrad/zámek Vlašim** (gotický hrad přestavěný na zámek – jeden objekt),
-      **kostel sv. Jiljí**, **vodojem** (+ další dle chuti).
-- [ ] Načíst glTF do scény, umístit na správné souřadnice, sladit měřítko.
+- [x] Vytvořit parametrický stylizovaný model **Vlašimského zámku** v
+      `public/data/prototype/landmarks.json`, umístit jej v EPSG:5514 a
+      skrýt nahrazenou OSM budovu. Výšky a tvary jsou přibližný odhad.
+- [ ] Doplnit referenční fotografie a zpřesnit model zámku; následně stejným
+      datovým formátem vytvořit model **kostela sv. Jiljí**, **vodojemu**
+      (+ další dle chuti).
 - [ ] **Výstup:** dominanty viditelné a rozpoznatelné.
 
 ## Fáze 6 – Polish a release v1 (3–5 dní)

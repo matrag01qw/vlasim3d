@@ -3,9 +3,10 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { LocalOrigin } from './geo/coords';
 import { TerrainLayer, type TerrainData } from './layers/terrain';
 import { BuildingsLayer } from './layers/buildings';
+import { LandmarksLayer, type LandmarkData } from './layers/landmarks';
 
 /**
- * Prototyp fáze 1a: DMR 5G terén, OSM budovy a ortofoto.
+ * Prototyp fáze 1a: DMR 5G terén, OSM budovy, ortofoto a parametrické dominanty.
  * Souřadnice scény jsou lokální metry od středu výřezu v EPSG:5514.
  */
 
@@ -60,14 +61,25 @@ async function loadPrototype(): Promise<void> {
   appElement.appendChild(status);
 
   try {
-    const [metadataResponse, terrainResponse, buildingsResponse] =
+    const [
+      metadataResponse,
+      terrainResponse,
+      buildingsResponse,
+      landmarksResponse,
+    ] =
       await Promise.all([
         fetch(`${baseUrl}metadata.json`),
         fetch(`${baseUrl}terrain.json`),
         fetch(`${baseUrl}buildings.geojson`),
+        fetch(`${baseUrl}landmarks.json`),
       ]);
 
-    if (!metadataResponse.ok || !terrainResponse.ok || !buildingsResponse.ok) {
+    if (
+      !metadataResponse.ok ||
+      !terrainResponse.ok ||
+      !buildingsResponse.ok ||
+      !landmarksResponse.ok
+    ) {
       throw new Error('Datová sada prototypu zatím není vytvořená.');
     }
 
@@ -77,6 +89,7 @@ async function loadPrototype(): Promise<void> {
     };
     const terrainData = await terrainResponse.json() as TerrainData;
     const buildingsData = await buildingsResponse.json();
+    const landmarksData = await landmarksResponse.json() as LandmarkData;
 
     const terrain = new TerrainLayer(terrainData, metadata.origin);
     if (metadata.sources?.orthophoto) {
@@ -88,14 +101,26 @@ async function loadPrototype(): Promise<void> {
     scene.add(terrain.mesh);
     scene.remove(grid);
 
-    const buildings = new BuildingsLayer(buildingsData, terrain);
+    const landmarks = new LandmarksLayer(
+      landmarksData,
+      metadata.origin,
+      terrain,
+    );
+    const buildings = new BuildingsLayer(
+      buildingsData,
+      terrain,
+      landmarks.hiddenBuildingIds,
+    );
     scene.add(buildings.group);
+    scene.add(landmarks.group);
 
     status.textContent =
-      `${buildingsData.features.length} OSM budov; DMR 5G terén; EPSG:5514`;
+      `${buildingsData.features.length - landmarks.hiddenBuildingIds.size} OSM budov; ` +
+      `${landmarksData.landmarks.length} model dominanty; DMR 5G terén; EPSG:5514`;
     if (info) {
       info.textContent =
-        `Vlašim 3D – prototyp fáze 1a (${buildingsData.features.length} OSM budov, DMR 5G, ortofoto ČÚZK).`;
+        `Vlašim 3D – prototyp fáze 1a (${buildingsData.features.length - landmarks.hiddenBuildingIds.size} OSM budov, ` +
+        `${landmarksData.landmarks.length} model dominanty, DMR 5G, ortofoto ČÚZK).`;
     }
   } catch (error) {
     if (info) {

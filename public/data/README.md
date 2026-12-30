@@ -11,3 +11,10 @@
   sytý odstín z barvy střechy.
 - `terrain.json` – pravidelná DMR 5G mřížka lokálních výšek,
 - `orthophoto.jpg` – ortofoto reprojektované na výřez terénu.
+- `landmarks.json` – ručně sestavené dominanty v EPSG:5514; jejich díly
+  (křídla a věže) se skládají parametricky a `hideBuildingIds` skryje
+  nahrazené OSM budovy. Soubor slouží jako vzor pro další vlastní modely.
+
+Výška zámeckých křídel je odhadnutá na přibližně 12 m včetně střechy,
+věž je vyšší. Model je stylizovaný a jeho geometrie není přesným zaměřením
+skutečné stavby.
