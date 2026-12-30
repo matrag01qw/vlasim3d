@@ -148,6 +148,25 @@ class CastleLandmarkLayoutTests(LandmarkLayoutTestCase):
         shaft = sum(stage["height"] for stage in clock["stages"])
         self.assertGreater(shaft, max(ridges))
 
+    def test_outer_south_wing_stays_below_the_neighbouring_eaves(self):
+        wings = {
+            component["name"]: component
+            for component in self.landmark["components"]
+        }
+        low = wings["jižní křídlo zadního nádvoří"]
+        pitch = low.get(
+            "roofPitchDeg", self.landmark["style"]["roofPitchDeg"]
+        )
+        ridge = (
+            low.get("baseOffset", 0)
+            + low["wallHeight"]
+            + low["width"] / 2 * math.tan(math.radians(pitch))
+        )
+        for name in ("jihozápadní pavilon", "jihovýchodní nárožní trakt"):
+            neighbour = wings[name]
+            eave = neighbour.get("baseOffset", 0) + neighbour["wallHeight"]
+            self.assertLess(ridge, eave, name)
+
 
 class GateLandmarkLayoutTests(LandmarkLayoutTestCase):
     LANDMARK_ID = "vlasimska-brana"
