@@ -20,7 +20,7 @@ to odpovídá výkonu.
 | Geodata (klient) | geojson (nativní JSON) | klient data jen čte; generalizaci i řezy děláme offline, `turf` na klientu zatím nepotřebujeme |
 | Převory souřadnic | primárně **GDAL** (`ogr2ogr`/`gdalwarp`), `proj4` jako záloha/ověření | viz kapitola Souřadnice níže – s EPSG:5514 je třeba opatrnosti (proj4 definice vyžaduje `+towgs84`) |
 | Pipeline – vektor | GDAL/OGR; Overpass dotazy posílané přímo přes HTTP (žádný npm balíček `overpass-api` neexistuje); volitelně Python `osmnx`/`geopandas` pro rychlé experimenty | konverze formátů, řezání, atribuce |
-| Pipeline – terén | **PDAL** (LAZ → raster), GDAL (GeoTIFF) | DMR 5G se distribuuje jako bodové mračno LAZ v S-JTSK, ne GeoTIFF – `rasterio` samo nestačí |
+| Pipeline – terén | `laspy` + SciPy (TIN interpolace) + Rasterio (GeoTIFF) | DMR 5G se distribuuje jako bodové mračno LAZ v S-JTSK; Python wheels umožňují přípravu dat bez samostatné instalace GDAL/PDAL |
 | Pipeline – rastr | GDAL (`gdal_translate`, `gdalwarp`) | ortofoto WMS → dlaždice/přepočet na EPSG:5514 |
 | 3D modely dominant | Blender + export glTF (`.glb`) | standard pro ruční modely |
 | Hosting | GitHub Pages / Netlify | statická data, žádný backend potřeba |
@@ -71,8 +71,9 @@ Rozhodnutí:
 ## Terén a výšky budov
 
 - **Podklad terénu: DMR 5G** (digitální model reliéfu 5. generace) – TIN
-  distribuovaný jako **LAZ** bodové mračno v S-JTSK. Pipeline: PDAL
-  (`filters.range`, `writers.gdal`) → rastrový DEM (GeoTIFF, EPSG:5514) → mesh.
+  distribuovaný jako **LAZ** bodové mračno v S-JTSK. Pipeline: `laspy`
+  načte body po blocích, SciPy interpoluje TIN → pravidelný DEM → mesh.
+  Rasterio (GDAL wheels) zpracuje ortofoto.
   (Starší názvy produktů „DMT5E/DMT10E/DMR AI“ v dokumentaci nepoužívat.)
 - **Výšky budov:** primárně **DMP OK** (digitální model povrchu; starší
   DMP 1G je na většině území zastaralý a od 1. 1. 2027 se neposkytuje) –
@@ -145,7 +146,7 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 3. **Jeden jazyk**: TypeScript pro klient i nástroje; externí nástroje (GDAL, PDAL,
    Blender) volané ze skriptů. Python `geopandas/osmnx` jen jako volitelná
    záložní cesta pro rychlé experimenty.
-4. **Terén = DMR 5G přes PDAL; výšky budov = DMP OK minus terén** (fallback
+4. **Terén = DMR 5G přes TIN interpolaci; výšky budov = DMP OK minus terén** (fallback
    levels z OSM, RÚIAN).
 5. **V1 záměrně jednodušší**: „stylized city“, silnice/voda/zeleň v textuře
    terénu, žádné tiles/LOD/DRACO/turf na klientu.
@@ -158,7 +159,7 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 Než stavět celou architekturu, udělat **vertikální řez** na malé oblasti
 kolem hradu/zámku:
 
-- výřez DMR 5G → mesh terénu (PDAL),
+- výřez DMR 5G → mesh terénu (`laspy` + SciPy),
 - výřez OSM budov (včetně multipolygon relací!) → extruse,
 - výřez ortofota → textura,
 - vše v EPSG:5514 → lokální ROS; ověřit vzájemné usazení (žádný ~100 m posun,
