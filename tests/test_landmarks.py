@@ -12,6 +12,7 @@ DATA = ROOT / "public" / "data" / "prototype"
 MAIN_BUILDING_ID = "way/263660586"
 GATE_BUILDING_ID = "way/263664879"
 CHURCH_BUILDING_ID = "way/263664142"
+HUS_BUILDING_ID = "way/263664706"
 
 
 class LandmarkLayoutTestCase(unittest.TestCase):
@@ -260,6 +261,41 @@ class ChurchLandmarkLayoutTests(LandmarkLayoutTestCase):
         )
         self.assertGreater(tower, self.ridge("loď"))
         self.assertGreater(self.ridge("loď"), self.ridge("kněžiště") + 2)
+
+
+class HusChurchLandmarkLayoutTests(LandmarkLayoutTestCase):
+    LANDMARK_ID = "husuv-sbor"
+
+    def test_anchor_matches_the_osm_building_centroid(self):
+        self.assertEqual(self.landmark["hideBuildingIds"], [HUS_BUILDING_ID])
+        centroid = self.buildings[HUS_BUILDING_ID].centroid
+        self.assertAlmostEqual(self.anchor[0], centroid.x, delta=0.1)
+        self.assertAlmostEqual(self.anchor[1], centroid.y, delta=0.1)
+
+    def test_model_stands_on_and_covers_the_footprint(self):
+        outline = self.replaced_outline()
+        footprints = [
+            self.footprint(component)
+            for component in self.landmark["components"]
+        ]
+        for component, footprint in zip(self.landmark["components"], footprints):
+            coverage = outline.intersection(footprint).area / footprint.area
+            self.assertGreaterEqual(coverage, 0.9, component["name"])
+        model = unary_union(footprints)
+        self.assertGreaterEqual(
+            outline.intersection(model).area / outline.area, 0.9
+        )
+
+    def test_individual_windows_fit_on_their_walls(self):
+        for component in self.landmark["components"]:
+            if component["type"] != "wing":
+                continue
+            length = math.dist(component["from"], component["to"])
+            for row in component.get("windows", []):
+                wall = length if row["side"] in ("left", "right") else component["width"]
+                for center in row["at"]:
+                    self.assertGreaterEqual(center - row["width"] / 2, 0)
+                    self.assertLessEqual(center + row["width"] / 2, wall)
 
 
 if __name__ == "__main__":

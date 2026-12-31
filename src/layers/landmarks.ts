@@ -31,6 +31,34 @@ interface LandmarkWing extends LandmarkStyle {
   apse?: boolean;
   /** Stupňovitý štít na zvoleném konci sedlové střechy. */
   steppedGable?: { end: 'from' | 'to'; steps: number };
+  /** Jednotlivě umístěná okna a dveře na stěnách obdélníkového křídla. */
+  windows?: WindowRow[];
+  bay?: CurvedBay;
+}
+
+interface WindowRow {
+  /** `left`/`right` jsou podélné stěny při pohledu od `from` k `to`. */
+  side: 'left' | 'right' | 'from' | 'to';
+  /** Středy oken v metrech od začátku stěny (čela se měří zleva doprava). */
+  at: number[];
+  width: number;
+  height: number;
+  sill: number;
+  arched?: boolean;
+  color?: string;
+}
+
+/** Oblý rizalit na čele křídla; výšky jsou od paty křídla. */
+interface CurvedBay {
+  end: 'from' | 'to';
+  width: number;
+  depth: number;
+  bottom: number;
+  top: number;
+  windows: number;
+  windowHeight: number;
+  /** Výška středu kruhového okna ve štítu. */
+  oculusHeight?: number;
 }
 
 interface TowerStage {
@@ -41,11 +69,16 @@ interface TowerStage {
   clockFaces?: boolean;
   floors?: number;
   windowsPerFloor?: number;
+  /** Počet oken vedle sebe na jedné stěně. */
+  windowsPerFace?: number;
+  archedWindows?: boolean;
 }
 
 interface TowerRoof {
   /** `crenellated` = plochá střecha za cimbuřím; `height` je výška cimbuří. */
-  shape: 'cone' | 'bell' | 'crenellated';
+  shape: 'cone' | 'bell' | 'pyramid' | 'crenellated';
+  /** Ciferníky ve vikýřích u paty střechy čtyřboké věže. */
+  clockFaces?: boolean;
   height: number;
   radius: number;
   color?: string;
@@ -304,6 +337,16 @@ function towerRoofGeometry(roof: TowerRoof, segments: number): THREE.BufferGeome
     return new THREE.ConeGeometry(roof.radius, roof.height, segments * 2)
       .translate(0, roof.height / 2, 0);
   }
+  if (roof.shape === 'pyramid') {
+    return new THREE.ConeGeometry(
+      roof.radius,
+      roof.height,
+      segments,
+      1,
+      false,
+      -Math.PI / segments,
+    ).translate(0, roof.height / 2, 0);
+  }
   // Barokní báň: vypouklá spodní část a zúžení pod lucernou.
   const neck = roof.radius * 0.24;
   const profile = [
@@ -414,15 +457,26 @@ export class LandmarksLayer {
       y: number,
       width: number,
       height: number,
+      arched = false,
     ) => {
       const vertices = windowVertices.get(color) ?? [];
       windowVertices.set(color, vertices);
       const left = center.clone().addScaledVector(tangent, -width / 2);
       const right = center.clone().addScaledVector(tangent, width / 2);
       const bottom = y - height / 2;
-      const top = y + height / 2;
+      const radius = arched ? Math.min(width / 2, height) : 0;
+      const top = y + height / 2 - radius;
       pushTriangle(vertices, [left.x, bottom, left.y], [right.x, bottom, right.y], [right.x, top, right.y]);
       pushTriangle(vertices, [left.x, bottom, left.y], [right.x, top, right.y], [left.x, top, left.y]);
+      if (!arched) return;
+      const arc = (step: number): Point3 => {
+        const angle = (step / 10) * Math.PI;
+        const point = center.clone().addScaledVector(tangent, Math.cos(angle) * width / 2);
+        return [point.x, top + Math.sin(angle) * radius, point.y];
+      };
+      for (let step = 0; step < 10; step += 1) {
+        pushTriangle(vertices, [center.x, top, center.y], arc(step), arc(step + 1));
+      }
     };
     const windowHidden = (owner: number, point: THREE.Vector2, y: number) =>
       y - 0.9 < heightAt(point.x, point.y) + 0.3 ||
@@ -442,6 +496,12 @@ export class LandmarksLayer {
       ) - 0.6;
       const base = ground + (component.baseOffset ?? 0);
       const componentStyle = { ...style, ...component };
+      const windowSink: WindowSink = (point, tangent, y, width, height, options = {}) => {
+        if (!windowHidden(index, point, y)) {
+          const color = options.color ?? componentStyle.windowColor;
+          addWindow(color, point, tangent, y, width, height, options.arched);
+        }
+      };
       const part = component.type === 'wing'
         ? this.createWing(
             component,
@@ -449,11 +509,7 @@ export class LandmarksLayer {
             componentStyle,
             base,
             lowest,
-            (point, tangent, y, width, height) => {
-              if (!windowHidden(index, point, y)) {
-                addWindow(componentStyle.windowColor, point, tangent, y, width, height);
-              }
-            },
+            windowSink,
             (point) => occupiedByOther(index, point),
           )
         : this.createTower(
@@ -462,11 +518,7 @@ export class LandmarksLayer {
             componentStyle,
             base,
             lowest,
-            (point, tangent, y, width, height) => {
-              if (!windowHidden(index, point, y)) {
-                addWindow(componentStyle.windowColor, point, tangent, y, width, height);
-              }
-            },
+            windowSink,
           );
       part.name = component.name;
       landmark.add(part);
@@ -548,6 +600,10 @@ export class LandmarksLayer {
     if (wing.steppedGable) {
       this.addSteppedGable(group, wing, placed.length, style, eave);
     }
+    if (wing.bay) {
+      this.addBay(group, wing.bay, placed, style, base, addWindow);
+    }
+    this.addWindowRows(wing, placed, base, addWindow);
 
     const floors = wing.floors ?? 0;
     if (wing.passage) {
@@ -573,15 +629,9 @@ export class LandmarksLayer {
       const spacing = wing.windowSpacing ?? 3.6;
       const floorHeight = wing.wallHeight / floors;
       const windowHeight = Math.min(1.9, floorHeight * 0.46);
-      const halfWidth = wing.width / 2;
       const facades: Facade[] = wing.apse
-        ? apseFacades(placed, halfWidth)
-        : [
-            [placed.start.clone().addScaledVector(placed.normal, -halfWidth), placed.axis, placed.normal.clone().negate(), placed.length],
-            [placed.start.clone().addScaledVector(placed.normal, halfWidth), placed.axis, placed.normal, placed.length],
-            [placed.start.clone().addScaledVector(placed.normal, -halfWidth), placed.normal, placed.axis.clone().negate(), wing.width],
-            [placed.end.clone().addScaledVector(placed.normal, -halfWidth), placed.normal, placed.axis, wing.width],
-          ];
+        ? apseFacades(placed, wing.width / 2)
+        : Object.values(wingFacades(placed, wing.width));
       facades.forEach(([origin, tangent, outward, facadeLength]) => {
         const count = Math.floor(facadeLength / spacing);
         for (let column = 0; column < count; column += 1) {
@@ -601,6 +651,81 @@ export class LandmarksLayer {
       });
     }
     return group;
+  }
+
+  private addWindowRows(
+    wing: LandmarkWing,
+    placed: PlacedWing,
+    base: number,
+    addWindow: WindowSink,
+  ): void {
+    const facades = wingFacades(placed, wing.width);
+    (wing.windows ?? []).forEach((row) => {
+      const [origin, tangent, outward] = facades[row.side];
+      row.at.forEach((distance) => {
+        const point = origin.clone()
+          .addScaledVector(tangent, distance)
+          .addScaledVector(outward, 0.06);
+        addWindow(point, tangent, base + row.sill + row.height / 2, row.width, row.height, row);
+      });
+    });
+  }
+
+  private addBay(
+    group: THREE.Group,
+    bay: CurvedBay,
+    placed: PlacedWing,
+    style: Required<LandmarkStyle>,
+    base: number,
+    addWindow: WindowSink,
+  ): void {
+    const direction = bay.end === 'from' ? -1 : 1;
+    const radius = (bay.width ** 2 / 4 + bay.depth ** 2) / (2 * bay.depth);
+    const half = Math.asin(bay.width / 2 / radius);
+    const centerX = direction * (placed.length / 2 + bay.depth - radius);
+    const middle = direction * Math.PI / 2;
+
+    const arc = (arcRadius: number, height: number, y: number, open: boolean) => {
+      const mesh = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          arcRadius,
+          arcRadius,
+          height,
+          12,
+          1,
+          open,
+          middle - half,
+          2 * half,
+        ),
+        material(style.wallColor, THREE.DoubleSide),
+      );
+      mesh.position.set(centerX, y, 0);
+      group.add(mesh);
+    };
+    arc(radius, bay.top - bay.bottom, base + (bay.top + bay.bottom) / 2, true);
+    arc(radius + 0.2, 0.3, base + bay.top, false);
+
+    const center = placed.start.clone().addScaledVector(placed.axis, placed.length / 2);
+    const width = (2 * half * radius / bay.windows) * 0.55;
+    for (let index = 0; index < bay.windows; index += 1) {
+      const angle = middle - half + ((index + 0.5) * 2 * half) / bay.windows;
+      const point = center.clone()
+        .addScaledVector(placed.axis, centerX + (radius + 0.06) * Math.sin(angle))
+        .addScaledVector(placed.normal, (radius + 0.06) * Math.cos(angle));
+      const tangent = placed.axis.clone().multiplyScalar(Math.cos(angle))
+        .addScaledVector(placed.normal, -Math.sin(angle));
+      addWindow(point, tangent, base + bay.bottom + 0.3 + bay.windowHeight / 2, width, bay.windowHeight);
+    }
+
+    if (bay.oculusHeight) {
+      const oculus = new THREE.Mesh(
+        new THREE.CircleGeometry(0.5, 16),
+        material(style.windowColor),
+      );
+      oculus.position.set(direction * (placed.length / 2 + 0.05), base + bay.oculusHeight, 0);
+      oculus.rotation.y = middle;
+      group.add(oculus);
+    }
   }
 
   /** Štít ze stupňů, které zakrývají trojúhelník sedlové střechy. */
@@ -781,6 +906,9 @@ export class LandmarksLayer {
       const perFloor = stage.windowsPerFloor ?? 0;
       if (floors > 0 && perFloor > 0) {
         const floorHeight = stage.height / floors;
+        const perFace = stage.windowsPerFace ?? 1;
+        const spacing = 2 * stage.radius * Math.sin(Math.PI / segments) / (perFace + 0.6);
+        const windowWidth = perFace > 1 ? Math.min(1, spacing * 0.7) : 1;
         for (let index = 0; index < perFloor; index += 1) {
           // Okno vždy na středu plošky mnohobokého pláště.
           const facet = Math.round(((index + 0.5) * segments) / perFloor) % segments;
@@ -789,13 +917,16 @@ export class LandmarksLayer {
           const tangent = new THREE.Vector2(outward.y, -outward.x);
           const point = center.clone().addScaledVector(outward, apothem + 0.06);
           for (let floor = 0; floor < floors; floor += 1) {
-            addWindow(
-              point,
-              tangent,
-              level + floorHeight * (floor + 0.52),
-              1,
-              Math.min(1.7, floorHeight * 0.45),
-            );
+            for (let column = 0; column < perFace; column += 1) {
+              addWindow(
+                point.clone().addScaledVector(tangent, (column - (perFace - 1) / 2) * spacing),
+                tangent,
+                level + floorHeight * (floor + 0.52),
+                windowWidth,
+                Math.min(1.7, floorHeight * 0.45),
+                { arched: stage.archedWindows },
+              );
+            }
           }
         }
       }
@@ -820,6 +951,11 @@ export class LandmarksLayer {
       );
       roof.position.y = level;
       group.add(roof);
+    }
+    if (tower.roof.clockFaces) {
+      const apothem = tower.stages[tower.stages.length - 1].radius *
+        Math.cos(Math.PI / segments);
+      this.addRoofClocks(group, apothem, level, roofMaterial);
     }
 
     let tip = level + tower.roof.height;
@@ -875,6 +1011,32 @@ export class LandmarksLayer {
       group.add(spire);
     }
     return group;
+  }
+
+  private addRoofClocks(
+    group: THREE.Group,
+    apothem: number,
+    level: number,
+    roofMaterial: THREE.MeshStandardMaterial,
+  ): void {
+    const radius = apothem * 0.46;
+    const depth = apothem * 0.6;
+    const front = apothem + 0.25;
+    for (let side = 0; side < 4; side += 1) {
+      const clock = new THREE.Group();
+      clock.rotation.y = side * Math.PI / 2;
+      const dormer = new THREE.Mesh(
+        new THREE.CylinderGeometry(radius, radius, depth, 20).rotateX(Math.PI / 2),
+        roofMaterial,
+      );
+      dormer.position.set(0, level + radius, front - depth / 2);
+      const rim = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.86, 20), material('#e9e2cf'));
+      rim.position.set(0, level + radius, front + 0.03);
+      const face = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.7, 20), material('#2f2d2b'));
+      face.position.set(0, level + radius, front + 0.06);
+      clock.add(dormer, rim, face);
+      group.add(clock);
+    }
   }
 
   /** Plochá střecha věže obehnaná stylizovaným cimbuřím (zídka a zuby). */
@@ -950,12 +1112,27 @@ function apseFacades(placed: PlacedWing, halfWidth: number): Facade[] {
   });
 }
 
+function wingFacades(
+  placed: PlacedWing,
+  width: number,
+): Record<WindowRow['side'], Facade> {
+  const { start, end, axis, normal, length } = placed;
+  const left = start.clone().addScaledVector(normal, -width / 2);
+  return {
+    left: [left, axis, normal.clone().negate(), length],
+    right: [start.clone().addScaledVector(normal, width / 2), axis, normal, length],
+    from: [left, normal, axis.clone().negate(), width],
+    to: [end.clone().addScaledVector(normal, -width / 2), normal, axis, width],
+  };
+}
+
 type WindowSink = (
   point: THREE.Vector2,
   tangent: THREE.Vector2,
   y: number,
   width: number,
   height: number,
+  options?: { arched?: boolean; color?: string },
 ) => void;
 
 function placeWing(

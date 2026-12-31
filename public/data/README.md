@@ -28,5 +28,6 @@ zhruba 34 m nad nádvořím. Vlašimská brána (vstup do zámeckého parku) má
 přízemí s průjezdem asi 6 m, patro do 10,5 m a čtyři věžičky s cimbuřím
 zhruba 14 m. Kostel sv. Jiljí má loď s okapem asi 9 m a hřebenem 17 m,
 nižší kněžiště a hranolovou věž s bání, lucernou a cibulkou kolem 30 m.
-Výšky a barvy jsou odhady z referenčních fotografií, nikoli
+Husův sbor má loď s okapem asi 8 m a hřebenem 14 m a hodinovou věž se
+špicí kolem 28 m. Výšky a barvy jsou odhady z referenčních fotografií, nikoli
 zaměřené hodnoty.

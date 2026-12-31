@@ -128,6 +128,7 @@ Následující úkoly rozšiřují pokrytí a zlepšují vrstvy pro celé město
 - [x] Stylizovaný model **Vlašimské brány** (vstup do zámeckého parku)
       s průjezdem a čtyřmi věžičkami s cimbuřím.
 - [x] Stylizovaný model **kostela sv. Jiljí**.
+- [x] Stylizovaný model **Husova sboru**.
 - [ ] Doplnit evidované referenční fotografie; následně stejným
       datovým formátem vytvořit model **vodojemu** (+ další dle chuti).
 - [x] Zapsat postup tvorby a kontroly půdorysu dominant do

@@ -54,3 +54,8 @@ věžiček odpovídají jejich střechám na ortofotu po odečtení náklonu.
 loď se sedlovou střechou a stupňovitým západním štítem, užší kněžiště
 s polygonálním závěrem, čtyřboká věž na severovýchodě s bání a cibulkou,
 předsíně, jižní přístavky a opěráky podle výstupků obrysu.
+
+**Husův sbor** (OSM `way/263664706`): stylizovaný model s osou lodi
+≈ 94°; na západě předsíň s terasou a oblé průčelí (`bay`), na bocích velká
+oblouková okna (`windows`), na severu hodinová věž s jehlanovou střechou.
+Výšky jsou odhadnuté z fotografií, nejde o zaměřené hodnoty.
