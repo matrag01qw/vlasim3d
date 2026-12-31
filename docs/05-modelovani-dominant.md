@@ -59,3 +59,20 @@ předsíně, jižní přístavky a opěráky podle výstupků obrysu.
 ≈ 94°; na západě předsíň s terasou a oblé průčelí (`bay`), na bocích velká
 oblouková okna (`windows`), na severu hodinová věž s jehlanovou střechou.
 Výšky jsou odhadnuté z fotografií, nejde o zaměřené hodnoty.
+
+**Kulturní dům Blaník** (OSM `way/263661151`, Komenského 22): žluté průčelí
+do ulice se štítem, nápisem (`sign`) a sloupovým portikem s balkonem
+(`portico`), šambrány (`frameColor`), sokl a římsy (`trims`), osmiboká
+nárožní věžička, ustupující zelené severní křídlo a vyšší zadní sál.
+
+**Domov mládeže**, Husovo nám. 325 (OSM `way/263660824`): třípodlažní
+obdélník s valbovou střechou, 11 okenních os v červených svislých pásech,
+kamenný sokl, vchod se stříškou a solární panel na střeše (`slabs`). Zadní
+průčelí a jihovýchodní štít na fotografiích nejsou, jsou doplněné obdobně
+podle viditelných stran.
+
+**Poliklinika**, Husovo nám. 47 (OSM `way/263663237`): starší dvoupodlažní
+dům s pilastry a obloukovým vchodem na západě a vyšší funkcionalistická část
+s vykonzolovaným patrem (`elevated`), oblým nárožím (`rounded`), pásovými
+okny a štítem na západním konci. Střechy vycházejí z ortofota ČÚZK; severní
+průčelí na fotografiích není a je doplněné odhadem.

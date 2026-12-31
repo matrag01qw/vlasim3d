@@ -14,7 +14,11 @@
 - `landmarks.json` – ručně sestavené dominanty. Kotva je v EPSG:5514 a
   díly `components` (křídla zadaná osou `from`/`to` a šířkou, volitelně
   s průjezdem `passage` na obou čelech, polygonálním závěrem `apse` na
-  konci `to` nebo stupňovitým štítem `steppedGable`; mnohoboké věže s patry
+  konci `to` nebo stupňovitým štítem `steppedGable`, barevnými pásy `trims`,
+  portikem s balkonem `portico`, nápisem `sign`, tenkými kvádry `slabs`
+  (lizény, stříšky, kolektory), jedním zaobleným nárožím `rounded`,
+  vykonzolovaným patrem `elevated` a šambránami oken
+  `frameColor`/`frameWidth`; mnohoboké věže s patry
   a střechou `cone`, `bell` nebo `crenellated`, případně s lucernou a
   cibulkou `capShape: "onion"`) jsou v metrech od kotvy jako [na východ, na
   sever]. Nahrazené OSM budovy (`hideBuildingIds`) se skryjí,
@@ -29,5 +33,7 @@ přízemí s průjezdem asi 6 m, patro do 10,5 m a čtyři věžičky s cimbuř�
 zhruba 14 m. Kostel sv. Jiljí má loď s okapem asi 9 m a hřebenem 17 m,
 nižší kněžiště a hranolovou věž s bání, lucernou a cibulkou kolem 30 m.
 Husův sbor má loď s okapem asi 8 m a hřebenem 14 m a hodinovou věž se
-špicí kolem 28 m. Výšky a barvy jsou odhady z referenčních fotografií, nikoli
+špicí kolem 28 m. Kulturní dům Blaník má okap asi 8 m, hřeben 14 m, zadní
+sál 16 m a nárožní věžičku se špicí kolem 18 m. Domov mládeže má okap asi
+12 m a hřeben 17 m, poliklinika okap 8–9 m a hřeben asi 13 m. Výšky a barvy jsou odhady z referenčních fotografií, nikoli
 zaměřené hodnoty.

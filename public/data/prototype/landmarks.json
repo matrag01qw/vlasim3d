@@ -530,6 +530,347 @@
           }
         }
       ]
+    },
+    {
+      "id": "kd-blanik",
+      "name": "Kulturní dům Blaník",
+      "anchorEpsg5514": [-714589.5283699016, -1089638.5021310695],
+      "hideBuildingIds": ["way/263661151"],
+      "style": {
+        "wallColor": "#eeedc6",
+        "roofColor": "#bd603f",
+        "windowColor": "#3f302a",
+        "roofPitchDeg": 35,
+        "eaveOverhang": 0.45
+      },
+      "components": [
+        {
+          "type": "wing",
+          "name": "hlavní budova s průčelím do Komenského",
+          "from": [2.64, -21.6],
+          "to": [6.76, 6.8],
+          "width": 16.3,
+          "wallHeight": 8.2,
+          "frameColor": "#e6c92f",
+          "trims": [
+            { "bottom": -1.5, "height": 2.3, "color": "#5d5e62" },
+            { "bottom": 3.9, "height": 0.55, "color": "#e6c92f" },
+            { "bottom": 7.45, "height": 0.65, "color": "#e6c92f" }
+          ],
+          "windows": [
+            { "side": "right", "at": [1.2, 3.2, 5.2, 7.2, 18.8, 20.8, 22.8, 24.8], "width": 0.95, "height": 1.7, "sill": 5 },
+            { "side": "right", "at": [1.4], "width": 1.2, "height": 2.7, "sill": 0.3 },
+            { "side": "right", "at": [5.4, 21.8], "width": 2.8, "height": 1.7, "sill": 1.3 },
+            { "side": "right", "at": [18.9, 24.8], "width": 0.9, "height": 1.7, "sill": 1.3 },
+            { "side": "from", "at": [3, 6.5, 10, 13.5], "width": 1, "height": 1.7, "sill": 5 }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "štítový rizalit s portikem",
+          "from": [4.79, -8.78],
+          "to": [13.15, -9.99],
+          "width": 9.4,
+          "wallHeight": 8.2,
+          "roof": "gabled",
+          "roofPitchDeg": 45,
+          "wallColor": "#f0d83e",
+          "frameColor": "#f4f1dc",
+          "trims": [
+            { "bottom": -1.5, "height": 2.3, "color": "#5d5e62" }
+          ],
+          "windows": [
+            { "side": "to", "at": [2.1, 7.3], "width": 0.9, "height": 1.8, "sill": 4.9 },
+            { "side": "to", "at": [4.7], "width": 1.6, "height": 2.4, "sill": 4.4 },
+            { "side": "to", "at": [4.7], "width": 1.8, "height": 1, "sill": 9.3 },
+            { "side": "to", "at": [2.1, 7.3], "width": 0.9, "height": 1.9, "sill": 1.2 },
+            { "side": "to", "at": [4.7], "width": 1.4, "height": 2.7, "sill": 0.3 }
+          ],
+          "portico": { "end": "to", "width": 8, "depth": 2.2, "height": 4.1, "columns": 4, "color": "#f2f0d2" },
+          "sign": { "end": "to", "text": "BLANÍK", "bottom": 7.2, "width": 4.4, "height": 1.3 }
+        },
+        {
+          "type": "wing",
+          "name": "zelené severní křídlo",
+          "from": [3.09, 0.56],
+          "to": [5.69, 18.47],
+          "width": 13.0,
+          "wallHeight": 8.2,
+          "roof": "gabled",
+          "roofPitchDeg": 30,
+          "wallColor": "#98a188",
+          "frameColor": "#7f896f",
+          "windowColor": "#8a5335",
+          "trims": [
+            { "bottom": -1.5, "height": 2.3, "color": "#5d5e62" },
+            { "bottom": 3.9, "height": 0.45, "color": "#7f896f" }
+          ],
+          "windows": [
+            { "side": "right", "at": [9.6, 11.8, 14, 16.2], "width": 1.2, "height": 1.7, "sill": 5 },
+            { "side": "right", "at": [9.8], "width": 1.3, "height": 2.7, "sill": 0.3 },
+            { "side": "right", "at": [12.4, 15.6], "width": 2.2, "height": 2, "sill": 1.1 },
+            { "side": "to", "at": [3, 6.5, 10], "width": 1, "height": 1.6, "sill": 5 },
+            { "side": "to", "at": [3, 6.5, 10], "width": 1, "height": 1.6, "sill": 1.3 }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "zadní sál",
+          "from": [-9.58, -7.3],
+          "to": [-5.6, 20.11],
+          "width": 14.85,
+          "wallHeight": 10.5,
+          "roof": "gabled",
+          "roofPitchDeg": 38,
+          "wallColor": "#d8ccb0",
+          "floors": 2,
+          "windowSpacing": 4.6
+        },
+        {
+          "type": "wing",
+          "name": "jižní přízemní přístavek",
+          "from": [-0.32, -24.41],
+          "to": [0.29, -20.25],
+          "width": 11.2,
+          "wallHeight": 4,
+          "roof": "flat",
+          "roofColor": "#8d8a84"
+        },
+        {
+          "type": "tower",
+          "name": "nárožní věžička",
+          "position": [13.8, 5.5],
+          "segments": 8,
+          "facingDeg": 98,
+          "frameColor": "#e6c92f",
+          "bandColor": "#e6c92f",
+          "bands": [4.15],
+          "stages": [
+            { "height": 0.8, "radius": 2.45, "color": "#5d5e62" },
+            { "height": 10.7, "radius": 2.4, "cornice": true, "floors": 1, "windowsPerFloor": 8 }
+          ],
+          "roof": {
+            "shape": "pyramid",
+            "height": 4.8,
+            "radius": 2.75,
+            "color": "#474a50",
+            "spireHeight": 1.6
+          }
+        }
+      ]
+    },
+    {
+      "id": "domov-mladeze",
+      "name": "Domov mládeže, Husovo náměstí 325",
+      "anchorEpsg5514": [-714551.5255619268, -1089579.80670447],
+      "hideBuildingIds": ["way/263660824"],
+      "style": {
+        "wallColor": "#e9c795",
+        "roofColor": "#674638",
+        "windowColor": "#474b50",
+        "frameColor": "#9c6a38",
+        "frameWidth": 0.11,
+        "roofPitchDeg": 33,
+        "eaveOverhang": 0.5
+      },
+      "components": [
+        {
+          "type": "wing",
+          "name": "třípodlažní budova s valbovou střechou",
+          "from": [-14.93, 7.94],
+          "to": [14.85, -8.11],
+          "width": 14.68,
+          "wallHeight": 12.2,
+          "trims": [
+            { "bottom": -1, "height": 2.9, "color": "#8c9199" },
+            { "bottom": 11.7, "height": 0.5, "color": "#c65f52" }
+          ],
+          "slabs": [
+            { "side": "right", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 1.15, "bottom": 1.9, "height": 9.8, "color": "#cc6556" },
+            { "side": "left", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 1.15, "bottom": 1.9, "height": 9.8, "color": "#cc6556" },
+            { "side": "from", "at": [1.9, 5.2], "width": 1.15, "bottom": 1.9, "height": 9.8, "color": "#cc6556" },
+            { "side": "to", "at": [1.9, 5.2], "width": 1.15, "bottom": 1.9, "height": 9.8, "color": "#cc6556" },
+            { "side": "right", "at": [16.91], "width": 2.3, "bottom": -0.3, "height": 3.5, "color": "#cc6556" },
+            { "side": "right", "at": [16.91], "width": 5.2, "bottom": 3.2, "height": 0.15, "depth": 2.6, "color": "#c4bfb2" },
+            { "side": "right", "at": [16.91], "width": 7.5, "bottom": 13.75, "height": 2.6, "setback": 2.2, "tiltDeg": 57, "color": "#2c3550" }
+          ],
+          "windows": [
+            { "side": "right", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.85, "sill": 8.75 },
+            { "side": "right", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.85, "sill": 4.85 },
+            { "side": "right", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.65, "sill": 0.8 },
+            { "side": "right", "at": [16.91], "width": 1.55, "height": 2.7, "sill": 0.3, "color": "#7a4a26" },
+            { "side": "left", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.85, "sill": 8.75 },
+            { "side": "left", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.85, "sill": 4.85 },
+            { "side": "left", "at": [2.31, 5.23, 8.15, 11.07, 13.99, 16.91, 19.83, 22.75, 25.67, 28.59, 31.51], "width": 0.9, "height": 1.65, "sill": 0.8 },
+            { "side": "from", "at": [5.2], "width": 0.9, "height": 1.85, "sill": 8.75 },
+            { "side": "from", "at": [5.2], "width": 0.9, "height": 1.85, "sill": 4.85 },
+            { "side": "from", "at": [5.2], "width": 0.9, "height": 1.65, "sill": 0.8 },
+            { "side": "to", "at": [5.2], "width": 0.9, "height": 1.85, "sill": 8.75 },
+            { "side": "to", "at": [5.2], "width": 0.9, "height": 1.85, "sill": 4.85 },
+            { "side": "to", "at": [5.2], "width": 0.9, "height": 1.65, "sill": 0.8 }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "poliklinika",
+      "name": "Poliklinika, Husovo náměstí 47",
+      "anchorEpsg5514": [-714595.3022219801, -1089552.9073596764],
+      "hideBuildingIds": ["way/263663237"],
+      "style": {
+        "wallColor": "#b3a78f",
+        "roofColor": "#a9563c",
+        "windowColor": "#565d63",
+        "frameColor": "#cbc1aa",
+        "frameWidth": 0.17,
+        "roofPitchDeg": 40,
+        "eaveOverhang": 0.45
+      },
+      "components": [
+        {
+          "type": "wing",
+          "name": "starší západní křídlo s pilastry",
+          "from": [-12.64, -4.54],
+          "to": [-2.77, 13.26],
+          "width": 9.3,
+          "wallHeight": 8,
+          "baseOffset": -0.3,
+          "trims": [
+            { "bottom": -1.3, "height": 2.2, "color": "#877e6e" },
+            { "bottom": 3.95, "height": 0.2, "color": "#c3b9a2" },
+            { "bottom": 7.45, "height": 0.55, "color": "#c3b9a2" }
+          ],
+          "slabs": [
+            { "side": "left", "at": [0.6, 4.9, 8.5, 12.2, 15.8, 19.75], "width": 0.85, "bottom": -0.3, "height": 8.3, "depth": 0.3, "color": "#c0b59d" },
+            { "side": "left", "at": [10.35], "width": 2.3, "bottom": 0.2, "height": 3.5, "color": "#d0c8b4" }
+          ],
+          "windows": [
+            { "side": "left", "at": [2.75, 6.7, 10.35, 14, 17.8], "width": 0.95, "height": 1.7, "sill": 5 },
+            { "side": "left", "at": [2.75, 6.7, 14, 17.8], "width": 0.95, "height": 1.6, "sill": 1.6 },
+            { "side": "left", "at": [10.35], "width": 1.4, "height": 2.8, "sill": 0.45, "arched": true, "color": "#3b2c22" }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "starší jižní křídlo",
+          "from": [-13.82, 2.29],
+          "to": [1.22, -6.05],
+          "width": 11,
+          "wallHeight": 8,
+          "baseOffset": -0.3,
+          "trims": [
+            { "bottom": -1.3, "height": 2.2, "color": "#877e6e" },
+            { "bottom": 3.95, "height": 0.2, "color": "#c3b9a2" },
+            { "bottom": 7.45, "height": 0.55, "color": "#c3b9a2" }
+          ],
+          "slabs": [
+            { "side": "right", "at": [8.3], "width": 1.8, "bottom": 3.15, "height": 0.15, "depth": 1.4, "color": "#7a3f33" }
+          ],
+          "windows": [
+            { "side": "right", "at": [1.9, 5.1, 8.3, 11.5], "width": 0.95, "height": 1.7, "sill": 5 },
+            { "side": "right", "at": [1.9, 5.1, 11.5], "width": 0.95, "height": 1.55, "sill": 1.6 },
+            { "side": "right", "at": [8.3], "width": 1.1, "height": 2.4, "sill": 0.5, "color": "#3b2c22" }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "severní křídlo",
+          "from": [-5.41, 8.8],
+          "to": [13.39, -1.63],
+          "width": 10.15,
+          "wallHeight": 8.2,
+          "trims": [
+            { "bottom": -1.8, "height": 2.7, "color": "#877e6e" },
+            { "bottom": 7.7, "height": 0.5, "color": "#c3b9a2" }
+          ],
+          "windows": [
+            { "side": "left", "at": [4, 7.5, 11, 14.5, 18], "width": 0.95, "height": 1.7, "sill": 5 },
+            { "side": "left", "at": [4, 7.5, 11, 14.5, 18], "width": 0.95, "height": 1.6, "sill": 1.6 },
+            { "side": "to", "at": [2.6], "width": 1.5, "height": 1.6, "sill": 5.1 },
+            { "side": "to", "at": [2.6], "width": 1.5, "height": 1.6, "sill": 1.3 }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "novější přízemí",
+          "from": [-1.09, -1.97],
+          "to": [11.07, -8.71],
+          "width": 14.9,
+          "wallHeight": 4.2,
+          "baseOffset": 0.45,
+          "roof": "flat",
+          "wallColor": "#ad9c80",
+          "frameColor": "#7d3f31",
+          "frameWidth": 0.1,
+          "trims": [
+            { "bottom": -1.2, "height": 1.8, "color": "#837a6b" }
+          ],
+          "rounded": {
+            "end": "to",
+            "side": "right",
+            "radius": 4,
+            "windows": [{ "count": 4, "width": 1.15, "height": 2, "sill": 1.1 }]
+          },
+          "slabs": [
+            { "side": "to", "at": [4.6], "width": 2.6, "bottom": 2.95, "height": 0.2, "depth": 1.8, "color": "#4e342c" }
+          ],
+          "windows": [
+            { "side": "right", "at": [7], "width": 1.9, "height": 2.7, "sill": 0.2, "color": "#3b302a" },
+            { "side": "to", "at": [1.7], "width": 2.2, "height": 1.9, "sill": 1.1 },
+            { "side": "to", "at": [4.6], "width": 1.7, "height": 2.6, "sill": 0.15, "color": "#3b302a" },
+            { "side": "to", "at": [8.2], "width": 3, "height": 1.9, "sill": 1.1 }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "přízemí v líci u staršího domu",
+          "from": [-4.75, -8.57],
+          "to": [-0.38, -11.0],
+          "width": 1.6,
+          "wallHeight": 4.2,
+          "baseOffset": 0.45,
+          "roof": "flat",
+          "wallColor": "#ad9c80",
+          "roofColor": "#ad9c80",
+          "frameColor": "#7d3f31",
+          "frameWidth": 0.1,
+          "trims": [
+            { "bottom": -1.2, "height": 1.8, "color": "#837a6b" }
+          ],
+          "windows": [
+            { "side": "right", "at": [2.5], "width": 2, "height": 1.6, "sill": 1.3 }
+          ]
+        },
+        {
+          "type": "wing",
+          "name": "vykonzolované patro s oblým nárožím",
+          "from": [-1.33, -2.41],
+          "to": [11.44, -9.48],
+          "width": 15.9,
+          "wallHeight": 4.4,
+          "baseOffset": 4.65,
+          "elevated": true,
+          "roofPitchDeg": 30,
+          "wallColor": "#b5a486",
+          "frameColor": "#7d3f31",
+          "frameWidth": 0.1,
+          "trims": [
+            { "bottom": 0, "height": 0.3, "color": "#8f826c" },
+            { "bottom": 4.15, "height": 0.25, "color": "#4b4a48" }
+          ],
+          "rounded": {
+            "end": "to",
+            "side": "right",
+            "radius": 4.5,
+            "gableEnd": "from",
+            "windows": [{ "count": 7, "width": 0.8, "height": 1.55, "sill": 1.1 }]
+          },
+          "windows": [
+            { "side": "right", "at": [1.6, 2.55, 6.6, 7.55, 8.5], "width": 0.8, "height": 1.55, "sill": 1.1 },
+            { "side": "to", "at": [2.05, 3, 3.95, 4.9, 5.85, 6.8, 7.75, 8.7, 9.65], "width": 0.8, "height": 1.55, "sill": 1.1 }
+          ]
+        }
+      ]
     }
   ]
 }

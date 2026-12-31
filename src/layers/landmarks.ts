@@ -11,6 +11,9 @@ interface LandmarkStyle {
   windowColor?: string;
   roofPitchDeg?: number;
   eaveOverhang?: number;
+  /** Barva šambrán kolem oken a dveří; prázdná = bez rámů. */
+  frameColor?: string;
+  frameWidth?: number;
 }
 
 interface LandmarkWing extends LandmarkStyle {
@@ -34,6 +37,63 @@ interface LandmarkWing extends LandmarkStyle {
   /** Jednotlivě umístěná okna a dveře na stěnách obdélníkového křídla. */
   windows?: WindowRow[];
   bay?: CurvedBay;
+  /** Barevné pásy (sokl, římsy) kolem křídla; výšky od paty křídla. */
+  trims?: { bottom: number; height: number; color: string }[];
+  portico?: Portico;
+  sign?: Sign;
+  slabs?: FacadeSlab[];
+  /** Jedno zaoblené nároží; křídlo pak nemá jiný tvar než valbu nebo rovnou střechu. */
+  rounded?: RoundedCorner;
+  /** Vykonzolované patro: stěny začínají až u paty křídla, ne u terénu. */
+  elevated?: boolean;
+}
+
+interface RoundedCorner {
+  end: 'from' | 'to';
+  side: 'left' | 'right';
+  radius: number;
+  /** Čelo ukončené štítem místo valby. */
+  gableEnd?: 'from' | 'to';
+  /** Řady oken rozmístěných po oblouku; `sill` je od paty křídla. */
+  windows?: { count: number; width: number; height: number; sill: number }[];
+}
+
+/**
+ * Tenké kvádry na stěnách (lizény, ostění, stříška) nebo na střeše (kolektory);
+ * `at` a `side` se zadávají jako u oken, `bottom` je od paty křídla.
+ */
+interface FacadeSlab {
+  side: WindowRow['side'];
+  at: number[];
+  width: number;
+  height: number;
+  bottom: number;
+  color: string;
+  /** Tloušťka; polovina vyčnívá před stěnu. */
+  depth?: number;
+  /** Odsazení dovnitř od stěny. */
+  setback?: number;
+  /** Náklon od svislice směrem dovnitř. */
+  tiltDeg?: number;
+}
+
+/** Sloupový portikus s balkonem před čelem křídla. */
+interface Portico {
+  end: 'from' | 'to';
+  width: number;
+  depth: number;
+  height: number;
+  columns: number;
+  color: string;
+}
+
+/** Nápis na čele křídla; `bottom` je od paty křídla. */
+interface Sign {
+  end: 'from' | 'to';
+  text: string;
+  bottom: number;
+  width: number;
+  height: number;
 }
 
 interface WindowRow {
@@ -123,6 +183,8 @@ const DEFAULT_STYLE: Required<LandmarkStyle> = {
   windowColor: '#4a4540',
   roofPitchDeg: 45,
   eaveOverhang: 0.5,
+  frameColor: '',
+  frameWidth: 0.22,
 };
 
 /** Půdorys části dominanty ve scénických souřadnicích (x = východ, z = jih). */
@@ -130,6 +192,7 @@ interface Footprint {
   contains(x: number, z: number): boolean;
   corners: [number, number][];
   top: number;
+  bottom?: number;
 }
 
 interface PlacedWing {
@@ -324,6 +387,115 @@ function createApseWing(
   };
 }
 
+/**
+ * Obdélník s jedním zaobleným nárožím v souřadnicích křídla, na všech stranách
+ * zvětšený o `grow`.
+ */
+function roundedOutline(
+  length: number,
+  width: number,
+  rounded: RoundedCorner,
+  grow: number,
+): [number, number][] {
+  const sx = rounded.end === 'to' ? 1 : -1;
+  const sz = rounded.side === 'right' ? 1 : -1;
+  const halfLength = length / 2 + grow;
+  const halfWidth = width / 2 + grow;
+  const radius = rounded.radius + grow;
+  const arc = Array.from({ length: 13 }, (_, step): [number, number] => {
+    const angle = (step / 12) * Math.PI / 2;
+    return [
+      halfLength - radius + radius * Math.cos(angle),
+      halfWidth - radius + radius * Math.sin(angle),
+    ];
+  });
+  const corners: [number, number][] = [
+    [-halfLength, -halfWidth],
+    [halfLength, -halfWidth],
+    ...arc,
+    [-halfLength, halfWidth],
+  ];
+  return corners.map(([x, z]) => [sx * x, sz * z]);
+}
+
+function outlineWalls(
+  outline: [number, number][],
+  bottom: number,
+  top: number,
+): number[] {
+  const walls: number[] = [];
+  outline.forEach(([x, z], index) => {
+    const [nextX, nextZ] = outline[(index + 1) % outline.length];
+    pushTriangle(walls, [x, bottom, z], [nextX, bottom, nextZ], [nextX, top, nextZ]);
+    pushTriangle(walls, [x, bottom, z], [nextX, top, nextZ], [x, top, z]);
+  });
+  return walls;
+}
+
+/**
+ * Stěny a valbová střecha nad obdélníkem se zaobleným nárožím: každý bod okapu
+ * stoupá k nejbližšímu bodu hřebene, takže nad obloukem vznikne kuželová plocha.
+ */
+function createRoundedWing(
+  length: number,
+  width: number,
+  rounded: RoundedCorner,
+  eave: number,
+  bottom: number,
+  pitchDeg: number,
+  overhang: number,
+): {
+  walls: THREE.BufferGeometry;
+  roof: THREE.BufferGeometry;
+  gables: THREE.BufferGeometry;
+} {
+  const wallOutline = roundedOutline(length, width, rounded, 0);
+  const walls = outlineWalls(wallOutline, bottom, eave);
+  // Spodní líc je vidět jen u vykonzolovaného patra.
+  for (let index = 1; index < wallOutline.length - 1; index += 1) {
+    const [a, b, c] = [wallOutline[0], wallOutline[index], wallOutline[index + 1]];
+    pushTriangle(walls, [a[0], bottom, a[1]], [b[0], bottom, b[1]], [c[0], bottom, c[1]]);
+  }
+
+  const slope = Math.tan(THREE.MathUtils.degToRad(pitchDeg));
+  const halfLength = length / 2 + overhang;
+  const halfWidth = width / 2 + overhang;
+  const run = Math.min(halfLength, halfWidth);
+  const base = eave - overhang * slope;
+  const top = base + run * slope;
+  const { gableEnd } = rounded;
+  const low = gableEnd === 'from' ? -halfLength : -halfLength + run;
+  const high = gableEnd === 'to' ? halfLength : halfLength - run;
+  const gableX = gableEnd === 'from' ? -halfLength : halfLength;
+
+  const outline = roundedOutline(length, width, rounded, overhang);
+  const ridge = ([x, z]: [number, number]): Point3 => [
+    THREE.MathUtils.clamp(x, low, high),
+    top,
+    THREE.MathUtils.clamp(z, -halfWidth + run, halfWidth - run),
+  ];
+  const roof: number[] = [];
+  outline.forEach((point, index) => {
+    const next = outline[(index + 1) % outline.length];
+    if (gableEnd && point[0] === gableX && next[0] === gableX) return;
+    pushTriangle(roof, [point[0], base, point[1]], [next[0], base, next[1]], ridge(next));
+    pushTriangle(roof, [point[0], base, point[1]], ridge(next), ridge(point));
+  });
+
+  const gables: number[] = [];
+  if (gableEnd) {
+    const x = Math.sign(gableX) * length / 2;
+    const inner = halfWidth - run;
+    pushTriangle(gables, [x, eave, -width / 2], [x, eave, width / 2], [x, top, inner]);
+    pushTriangle(gables, [x, eave, -width / 2], [x, top, inner], [x, top, -inner]);
+  }
+  return {
+    walls: geometryFrom(walls),
+    roof: geometryFrom(roof),
+    gables: geometryFrom(gables),
+  };
+}
+
 /** Čtyřboké věži ponechá ostré hrany místo vyhlazeného stínování. */
 function faceted(geometry: THREE.BufferGeometry, segments: number): THREE.BufferGeometry {
   if (segments > 4) return geometry;
@@ -437,6 +609,7 @@ export class LandmarksLayer {
       });
       return {
         top,
+        bottom: component.elevated ? ground + (component.baseOffset ?? 0) : undefined,
         corners,
         contains: (x, z) => {
           const dx = x - placed.start.x;
@@ -481,7 +654,8 @@ export class LandmarksLayer {
     const windowHidden = (owner: number, point: THREE.Vector2, y: number) =>
       y - 0.9 < heightAt(point.x, point.y) + 0.3 ||
       footprints.some((footprint, index) =>
-        index !== owner && footprint.contains(point.x, point.y) && y < footprint.top + 0.5,
+        index !== owner && footprint.contains(point.x, point.y) &&
+        y < footprint.top + 0.5 && y > (footprint.bottom ?? -Infinity),
       );
 
     const occupiedByOther = (owner: number, point: THREE.Vector2) =>
@@ -500,6 +674,14 @@ export class LandmarksLayer {
         if (!windowHidden(index, point, y)) {
           const color = options.color ?? componentStyle.windowColor;
           addWindow(color, point, tangent, y, width, height, options.arched);
+          const frame = componentStyle.frameColor;
+          if (!frame) return;
+          const border = componentStyle.frameWidth;
+          for (const side of [-1, 1]) {
+            addWindow(frame, point, tangent, y + side * (height + border) / 2, width + 2 * border, border);
+            const jamb = point.clone().addScaledVector(tangent, side * (width + border) / 2);
+            addWindow(frame, jamb, tangent, y, border, height);
+          }
         }
       };
       const part = component.type === 'wing'
@@ -561,20 +743,41 @@ export class LandmarksLayer {
           style.eaveOverhang,
         )
       : undefined;
+    const rounded = wing.rounded
+      ? createRoundedWing(
+          placed.length,
+          wing.width,
+          wing.rounded,
+          eave,
+          wing.elevated ? base : lowest,
+          roofShape === 'flat' ? 0 : style.roofPitchDeg,
+          roofShape === 'flat' ? 0 : style.eaveOverhang,
+        )
+      : undefined;
     if (apse) {
       group.add(new THREE.Mesh(apse.walls, material(style.wallColor, THREE.DoubleSide)));
+    } else if (rounded) {
+      group.add(new THREE.Mesh(rounded.walls, material(style.wallColor, THREE.DoubleSide)));
     } else {
+      const bottom = wing.elevated ? base : lowest;
       const body = new THREE.Mesh(
-        new THREE.BoxGeometry(placed.length, eave - lowest, wing.width),
+        new THREE.BoxGeometry(placed.length, eave - bottom, wing.width),
         material(style.wallColor),
       );
-      body.position.y = (eave + lowest) / 2;
+      body.position.y = (eave + bottom) / 2;
       group.add(body);
     }
 
     if (apse) {
       group.add(new THREE.Mesh(apse.roof, material(style.roofColor, THREE.DoubleSide)));
       group.add(new THREE.Mesh(apse.gables, material(style.wallColor, THREE.DoubleSide)));
+    } else if (rounded) {
+      group.add(new THREE.Mesh(
+        rounded.roof,
+        material(roofShape === 'flat' ? style.wallColor : style.roofColor, THREE.DoubleSide),
+      ));
+      group.add(new THREE.Mesh(rounded.gables, material(style.wallColor, THREE.DoubleSide)));
+      this.addCornerWindows(wing.rounded!, placed, wing.width, base, addWindow);
     } else if (roofShape === 'flat') {
       const slab = new THREE.Mesh(
         new THREE.BoxGeometry(placed.length + 0.4, 0.4, wing.width + 0.4),
@@ -604,6 +807,31 @@ export class LandmarksLayer {
       this.addBay(group, wing.bay, placed, style, base, addWindow);
     }
     this.addWindowRows(wing, placed, base, addWindow);
+    this.addSlabs(group, wing, placed.length, base);
+    (wing.trims ?? []).forEach((trim) => {
+      const bottom = base + trim.bottom;
+      const band = wing.rounded
+        ? new THREE.Mesh(
+            geometryFrom(outlineWalls(
+              roundedOutline(placed.length, wing.width, wing.rounded, 0.04),
+              bottom,
+              bottom + trim.height,
+            )),
+            material(trim.color, THREE.DoubleSide),
+          )
+        : new THREE.Mesh(
+            new THREE.BoxGeometry(placed.length + 0.08, trim.height, wing.width + 0.08),
+            material(trim.color),
+          );
+      if (!wing.rounded) band.position.y = bottom + trim.height / 2;
+      group.add(band);
+    });
+    if (wing.portico) {
+      this.addPortico(group, wing.portico, placed.length, base, lowest);
+    }
+    if (wing.sign) {
+      this.addSign(group, wing.sign, placed.length, base);
+    }
 
     const floors = wing.floors ?? 0;
     if (wing.passage) {
@@ -671,6 +899,60 @@ export class LandmarksLayer {
     });
   }
 
+  private addSlabs(
+    group: THREE.Group,
+    wing: LandmarkWing,
+    length: number,
+    base: number,
+  ): void {
+    (wing.slabs ?? []).forEach((slab) => {
+      // Natočení, při kterém osa +z kvádru míří ven ze stěny.
+      const yaw = { right: 0, left: Math.PI, to: Math.PI / 2, from: -Math.PI / 2 }[slab.side];
+      const tilt = THREE.MathUtils.degToRad(slab.tiltDeg ?? 0);
+      const inward = (slab.setback ?? 0) + (slab.height / 2) * Math.sin(tilt);
+      const geometry = new THREE.BoxGeometry(slab.width, slab.height, slab.depth ?? 0.1);
+      slab.at.forEach((distance) => {
+        const [x, z] = slab.side === 'left' || slab.side === 'right'
+          ? [distance - length / 2, (slab.side === 'left' ? -1 : 1) * wing.width / 2]
+          : [(slab.side === 'from' ? -1 : 1) * length / 2, distance - wing.width / 2];
+        const mesh = new THREE.Mesh(geometry, material(slab.color));
+        mesh.position.set(
+          x - Math.sin(yaw) * inward,
+          base + slab.bottom + (slab.height / 2) * Math.cos(tilt),
+          z - Math.cos(yaw) * inward,
+        );
+        mesh.rotation.set(-tilt, yaw, 0, 'YXZ');
+        group.add(mesh);
+      });
+    });
+  }
+
+  private addCornerWindows(
+    rounded: RoundedCorner,
+    placed: PlacedWing,
+    width: number,
+    base: number,
+    addWindow: WindowSink,
+  ): void {
+    const sx = rounded.end === 'to' ? 1 : -1;
+    const sz = rounded.side === 'right' ? 1 : -1;
+    const center = placed.start.clone().addScaledVector(placed.axis, placed.length / 2);
+    const radius = rounded.radius;
+    (rounded.windows ?? []).forEach((row) => {
+      for (let index = 0; index < row.count; index += 1) {
+        const angle = ((index + 0.5) / row.count) * Math.PI / 2;
+        const x = sx * (placed.length / 2 - radius + (radius + 0.06) * Math.cos(angle));
+        const z = sz * (width / 2 - radius + (radius + 0.06) * Math.sin(angle));
+        const point = center.clone()
+          .addScaledVector(placed.axis, x)
+          .addScaledVector(placed.normal, z);
+        const tangent = placed.axis.clone().multiplyScalar(-sx * Math.sin(angle))
+          .addScaledVector(placed.normal, sz * Math.cos(angle));
+        addWindow(point, tangent, base + row.sill + row.height / 2, row.width, row.height);
+      }
+    });
+  }
+
   private addBay(
     group: THREE.Group,
     bay: CurvedBay,
@@ -726,6 +1008,91 @@ export class LandmarksLayer {
       oculus.rotation.y = middle;
       group.add(oculus);
     }
+  }
+
+  private addPortico(
+    group: THREE.Group,
+    portico: Portico,
+    length: number,
+    base: number,
+    lowest: number,
+  ): void {
+    const direction = portico.end === 'from' ? -1 : 1;
+    const { width, depth, columns, color } = portico;
+    const top = base + portico.height;
+    const box = (
+      size: [number, number, number],
+      outward: number,
+      y: number,
+      across: number,
+      boxColor: string,
+    ) => {
+      const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), material(boxColor));
+      mesh.position.set(direction * (length / 2 + outward), y, across);
+      group.add(mesh);
+    };
+    box([depth, 0.45, width], depth / 2, top, 0, color);
+
+    for (let index = 0; index < columns; index += 1) {
+      const column = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.28, top - lowest, 10),
+        material(color),
+      );
+      column.position.set(
+        direction * (length / 2 + depth - 0.35),
+        (top + lowest) / 2,
+        (index / (columns - 1) - 0.5) * (width - 0.6),
+      );
+      group.add(column);
+    }
+
+    const railColor = '#2e2b29';
+    const rail = top + 1.2;
+    box([0.08, 0.08, width], depth, rail, 0, railColor);
+    for (const side of [-1, 1]) {
+      box([depth, 0.08, 0.08], depth / 2, rail, side * width / 2, railColor);
+    }
+    const posts = Math.round(width / 0.4);
+    for (let index = 0; index <= posts; index += 1) {
+      box([0.06, 1, 0.06], depth, top + 0.7, (index / posts - 0.5) * width, railColor);
+    }
+  }
+
+  private addSign(
+    group: THREE.Group,
+    sign: Sign,
+    length: number,
+    base: number,
+  ): void {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = Math.round((512 * sign.height) / sign.width);
+    const context = canvas.getContext('2d')!;
+    context.fillStyle = '#f4f1dc';
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.fillStyle = '#e9cf35';
+    context.fillRect(14, 14, canvas.width - 28, canvas.height - 28);
+    context.fillStyle = '#2e241c';
+    context.font = `bold ${Math.round(canvas.height * 0.62)}px Georgia, serif`;
+    context.textAlign = 'center';
+    context.textBaseline = 'middle';
+    context.fillText(sign.text, canvas.width / 2, canvas.height * 0.54, canvas.width - 48);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    texture.anisotropy = 8;
+    const plate = new THREE.Mesh(
+      new THREE.PlaneGeometry(sign.width, sign.height),
+      new THREE.MeshStandardMaterial({ map: texture, roughness: 0.88 }),
+    );
+    const direction = sign.end === 'from' ? -1 : 1;
+    plate.position.set(
+      direction * (length / 2 + 0.08),
+      base + sign.bottom + sign.height / 2,
+      0,
+    );
+    plate.rotation.y = direction * Math.PI / 2;
+    group.add(plate);
   }
 
   /** Štít ze stupňů, které zakrývají trojúhelník sedlové střechy. */

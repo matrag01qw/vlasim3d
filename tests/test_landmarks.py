@@ -13,6 +13,9 @@ MAIN_BUILDING_ID = "way/263660586"
 GATE_BUILDING_ID = "way/263664879"
 CHURCH_BUILDING_ID = "way/263664142"
 HUS_BUILDING_ID = "way/263664706"
+BLANIK_BUILDING_ID = "way/263661151"
+DORMITORY_BUILDING_ID = "way/263660824"
+CLINIC_BUILDING_ID = "way/263663237"
 
 
 class LandmarkLayoutTestCase(unittest.TestCase):
@@ -296,6 +299,69 @@ class HusChurchLandmarkLayoutTests(LandmarkLayoutTestCase):
                 for center in row["at"]:
                     self.assertGreaterEqual(center - row["width"] / 2, 0)
                     self.assertLessEqual(center + row["width"] / 2, wall)
+
+
+class BlanikLandmarkLayoutTests(LandmarkLayoutTestCase):
+    LANDMARK_ID = "kd-blanik"
+
+    def test_anchor_matches_the_osm_building_centroid(self):
+        self.assertEqual(self.landmark["hideBuildingIds"], [BLANIK_BUILDING_ID])
+        centroid = self.buildings[BLANIK_BUILDING_ID].centroid
+        self.assertAlmostEqual(self.anchor[0], centroid.x, delta=0.1)
+        self.assertAlmostEqual(self.anchor[1], centroid.y, delta=0.1)
+
+    def test_model_stands_on_and_covers_the_footprint(self):
+        outline = self.replaced_outline()
+        footprints = [
+            self.footprint(component)
+            for component in self.landmark["components"]
+        ]
+        for component, footprint in zip(self.landmark["components"], footprints):
+            coverage = outline.intersection(footprint).area / footprint.area
+            # Věžička na fotkách vystupuje z nároží víc než v obrysu OSM.
+            minimum = 0.6 if component["type"] == "tower" else 0.75
+            self.assertGreaterEqual(coverage, minimum, component["name"])
+        model = unary_union(footprints)
+        self.assertGreaterEqual(
+            outline.intersection(model).area / outline.area, 0.9
+        )
+        self.assertGreaterEqual(
+            outline.intersection(model).area / model.area, 0.9
+        )
+
+
+class DormitoryLandmarkLayoutTests(LandmarkLayoutTestCase):
+    LANDMARK_ID = "domov-mladeze"
+
+    def test_model_matches_the_osm_footprint(self):
+        self.assertEqual(self.landmark["hideBuildingIds"], [DORMITORY_BUILDING_ID])
+        outline = self.replaced_outline()
+        self.assertAlmostEqual(self.anchor[0], outline.centroid.x, delta=0.1)
+        self.assertAlmostEqual(self.anchor[1], outline.centroid.y, delta=0.1)
+        model = unary_union([
+            self.footprint(component)
+            for component in self.landmark["components"]
+        ])
+        self.assertGreaterEqual(
+            outline.intersection(model).area / outline.union(model).area, 0.97
+        )
+
+
+class ClinicLandmarkLayoutTests(LandmarkLayoutTestCase):
+    LANDMARK_ID = "poliklinika"
+
+    def test_model_matches_the_osm_footprint(self):
+        self.assertEqual(self.landmark["hideBuildingIds"], [CLINIC_BUILDING_ID])
+        outline = self.replaced_outline()
+        self.assertAlmostEqual(self.anchor[0], outline.centroid.x, delta=0.1)
+        self.assertAlmostEqual(self.anchor[1], outline.centroid.y, delta=0.1)
+        model = unary_union([
+            self.footprint(component)
+            for component in self.landmark["components"]
+        ])
+        self.assertGreaterEqual(
+            outline.intersection(model).area / outline.union(model).area, 0.93
+        )
 
 
 if __name__ == "__main__":
