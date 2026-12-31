@@ -55,7 +55,9 @@ interface RoundedCorner {
   /** Čelo ukončené štítem místo valby. */
   gableEnd?: 'from' | 'to';
   /** Řady oken rozmístěných po oblouku; `sill` je od paty křídla. */
-  windows?: { count: number; width: number; height: number; sill: number }[];
+  windows?: { count: number; width: number; height: number; sill: number; color?: string }[];
+  /** Půlkruhové schody před středem oblouku; `radius` patří nejvyššímu stupni. */
+  steps?: { count: number; rise: number; tread: number; radius: number; color: string };
 }
 
 /**
@@ -94,6 +96,9 @@ interface Sign {
   bottom: number;
   width: number;
   height: number;
+  /** Barvy tabulky a písma; bez `background` žlutá cedule. */
+  background?: string;
+  textColor?: string;
 }
 
 interface WindowRow {
@@ -147,6 +152,22 @@ interface TowerRoof {
   /** Zakončení lucerny; `onion` je cibulka. */
   capShape?: 'cone' | 'onion';
   spireHeight?: number;
+  spireColor?: string;
+  /** Poloměr ploché špičky jehlanu (krátký hřeben). */
+  topRadius?: number;
+  /** Rozteč dvou hrotnic s makovicemi místo jedné; kolmo na `facingDeg`. */
+  finialSpacing?: number;
+}
+
+/** Dveře nebo okno na stěně věže; `angleDeg` je od `facingDeg`, `bottom` od paty. */
+interface TowerOpening {
+  angleDeg: number;
+  bottom: number;
+  width: number;
+  height: number;
+  color?: string;
+  frameColor?: string;
+  round?: boolean;
 }
 
 interface LandmarkTower extends LandmarkStyle {
@@ -160,6 +181,9 @@ interface LandmarkTower extends LandmarkStyle {
   bands?: number[];
   stages: TowerStage[];
   roof: TowerRoof;
+  openings?: TowerOpening[];
+  /** Ostré hrany i u věže s více než čtyřmi stěnami. */
+  faceted?: boolean;
 }
 
 type LandmarkComponent = LandmarkWing | LandmarkTower;
@@ -497,8 +521,12 @@ function createRoundedWing(
 }
 
 /** Čtyřboké věži ponechá ostré hrany místo vyhlazeného stínování. */
-function faceted(geometry: THREE.BufferGeometry, segments: number): THREE.BufferGeometry {
-  if (segments > 4) return geometry;
+function faceted(
+  geometry: THREE.BufferGeometry,
+  segments: number,
+  force = false,
+): THREE.BufferGeometry {
+  if (segments > 4 && !force) return geometry;
   const flat = geometry.toNonIndexed();
   flat.computeVertexNormals();
   return flat;
@@ -510,7 +538,8 @@ function towerRoofGeometry(roof: TowerRoof, segments: number): THREE.BufferGeome
       .translate(0, roof.height / 2, 0);
   }
   if (roof.shape === 'pyramid') {
-    return new THREE.ConeGeometry(
+    return new THREE.CylinderGeometry(
+      roof.topRadius ?? 0,
       roof.radius,
       roof.height,
       segments,
@@ -778,6 +807,7 @@ export class LandmarksLayer {
       ));
       group.add(new THREE.Mesh(rounded.gables, material(style.wallColor, THREE.DoubleSide)));
       this.addCornerWindows(wing.rounded!, placed, wing.width, base, addWindow);
+      this.addCornerSteps(group, wing.rounded!, placed.length, wing.width, base, lowest);
     } else if (roofShape === 'flat') {
       const slab = new THREE.Mesh(
         new THREE.BoxGeometry(placed.length + 0.4, 0.4, wing.width + 0.4),
@@ -948,9 +978,47 @@ export class LandmarksLayer {
           .addScaledVector(placed.normal, z);
         const tangent = placed.axis.clone().multiplyScalar(-sx * Math.sin(angle))
           .addScaledVector(placed.normal, sz * Math.cos(angle));
-        addWindow(point, tangent, base + row.sill + row.height / 2, row.width, row.height);
+        addWindow(point, tangent, base + row.sill + row.height / 2, row.width, row.height, row);
       }
     });
+  }
+
+  private addCornerSteps(
+    group: THREE.Group,
+    rounded: RoundedCorner,
+    length: number,
+    width: number,
+    base: number,
+    lowest: number,
+  ): void {
+    if (!rounded.steps) return;
+    const { count, rise, tread, radius, color } = rounded.steps;
+    const sx = rounded.end === 'to' ? 1 : -1;
+    const sz = rounded.side === 'right' ? 1 : -1;
+    const reach = rounded.radius * Math.SQRT1_2;
+    const x = sx * (length / 2 - rounded.radius + reach);
+    const z = sz * (width / 2 - rounded.radius + reach);
+    // O něco víc než půlkruh, aby konce stupňů dosedly na oblou stěnu.
+    const arc = Math.PI * 1.3;
+    for (let index = 0; index < count; index += 1) {
+      const top = base + rise * (count - index);
+      const stepRadius = radius + index * tread;
+      const step = new THREE.Mesh(
+        new THREE.CylinderGeometry(
+          stepRadius,
+          stepRadius,
+          top - lowest,
+          20,
+          1,
+          false,
+          Math.atan2(sx, sz) - arc / 2,
+          arc,
+        ),
+        material(color, THREE.DoubleSide),
+      );
+      step.position.set(x, (top + lowest) / 2, z);
+      group.add(step);
+    }
   }
 
   private addBay(
@@ -1068,11 +1136,11 @@ export class LandmarksLayer {
     canvas.width = 512;
     canvas.height = Math.round((512 * sign.height) / sign.width);
     const context = canvas.getContext('2d')!;
-    context.fillStyle = '#f4f1dc';
+    context.fillStyle = sign.background ?? '#f4f1dc';
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.fillStyle = '#e9cf35';
+    context.fillStyle = sign.background ?? '#e9cf35';
     context.fillRect(14, 14, canvas.width - 28, canvas.height - 28);
-    context.fillStyle = '#2e241c';
+    context.fillStyle = sign.textColor ?? '#2e241c';
     context.font = `bold ${Math.round(canvas.height * 0.62)}px Georgia, serif`;
     context.textAlign = 'center';
     context.textBaseline = 'middle';
@@ -1233,7 +1301,7 @@ export class LandmarksLayer {
           1,
           false,
           thetaStart,
-        ), segments),
+        ), segments, tower.faceted),
         material(stage.color ?? style.wallColor),
       );
       shaft.position.y = (top + bottom) / 2;
@@ -1244,6 +1312,7 @@ export class LandmarksLayer {
           faceted(
             new THREE.CylinderGeometry(radius, radius, 0.5, segments, 1, false, thetaStart),
             segments,
+            tower.faceted,
           ),
           bandMaterial,
         );
@@ -1313,7 +1382,7 @@ export class LandmarksLayer {
       );
     } else {
       const roof = new THREE.Mesh(
-        faceted(towerRoofGeometry(tower.roof, segments), segments),
+        faceted(towerRoofGeometry(tower.roof, segments), segments, tower.faceted),
         roofMaterial,
       );
       roof.position.y = level;
@@ -1370,14 +1439,58 @@ export class LandmarksLayer {
     }
     const spireHeight = tower.roof.spireHeight ?? 0;
     if (spireHeight > 0) {
-      const spire = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.06, 0.1, spireHeight, 6),
-        material('#3b3a36'),
-      );
-      spire.position.y = tip + spireHeight / 2;
-      group.add(spire);
+      const spacing = tower.roof.finialSpacing;
+      const spireMaterial = material(tower.roof.spireColor ?? '#3b3a36');
+      (spacing ? [-spacing / 2, spacing / 2] : [0]).forEach((x) => {
+        const spire = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.1, spireHeight, 6),
+          spireMaterial,
+        );
+        spire.position.set(x, tip + spireHeight / 2, 0);
+        group.add(spire);
+        if (spacing) {
+          const knob = new THREE.Mesh(new THREE.SphereGeometry(0.17, 10, 8), spireMaterial);
+          knob.position.set(x, tip + spireHeight * 0.7, 0);
+          group.add(knob);
+        }
+      });
     }
+    this.addTowerOpenings(group, tower, segments, base, style);
     return group;
+  }
+
+  private addTowerOpenings(
+    group: THREE.Group,
+    tower: LandmarkTower,
+    segments: number,
+    base: number,
+    style: Required<LandmarkStyle>,
+  ): void {
+    (tower.openings ?? []).forEach((opening) => {
+      const y = base + opening.bottom + opening.height / 2;
+      let level = 0;
+      const stage = tower.stages.find((candidate) => {
+        level += candidate.height;
+        return opening.bottom < level;
+      }) ?? tower.stages[tower.stages.length - 1];
+      const apothem = stage.radius * Math.cos(Math.PI / segments);
+      const angle = THREE.MathUtils.degToRad(opening.angleDeg);
+      const add = (grow: number, color: string, offset: number) => {
+        const geometry = opening.round
+          ? new THREE.CircleGeometry(opening.width / 2 + grow, 20)
+          : new THREE.PlaneGeometry(opening.width + 2 * grow, opening.height + 2 * grow);
+        const mesh = new THREE.Mesh(geometry, material(color));
+        mesh.position.set(
+          Math.sin(angle) * (apothem + offset),
+          y,
+          Math.cos(angle) * (apothem + offset),
+        );
+        mesh.rotation.y = angle;
+        group.add(mesh);
+      };
+      if (opening.frameColor) add(0.14, opening.frameColor, 0.04);
+      add(0, opening.color ?? style.windowColor, 0.07);
+    });
   }
 
   private addRoofClocks(

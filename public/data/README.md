@@ -19,9 +19,10 @@
   (lizény, stříšky, kolektory), jedním zaobleným nárožím `rounded`,
   vykonzolovaným patrem `elevated` a šambránami oken
   `frameColor`/`frameWidth`; mnohoboké věže s patry
-  a střechou `cone`, `bell` nebo `crenellated`, případně s lucernou a
-  cibulkou `capShape: "onion"`) jsou v metrech od kotvy jako [na východ, na
-  sever]. Nahrazené OSM budovy (`hideBuildingIds`) se skryjí,
+  a střechou `cone`, `bell`, `pyramid` nebo `crenellated`, případně s lucernou,
+  cibulkou `capShape: "onion"`, dvěma makovicemi `finialSpacing` nebo
+  jednotlivými dveřmi a okny `openings`) jsou v metrech od kotvy jako
+  [na východ, na sever]. Nahrazené OSM budovy (`hideBuildingIds`) se skryjí,
   aby se model neduplikoval. Postup a kontrola jsou v
   [05 – Modelování dominant](../../docs/05-modelovani-dominant.md).
 
@@ -35,5 +36,7 @@ nižší kněžiště a hranolovou věž s bání, lucernou a cibulkou kolem 30 
 Husův sbor má loď s okapem asi 8 m a hřebenem 14 m a hodinovou věž se
 špicí kolem 28 m. Kulturní dům Blaník má okap asi 8 m, hřeben 14 m, zadní
 sál 16 m a nárožní věžičku se špicí kolem 18 m. Domov mládeže má okap asi
-12 m a hřeben 17 m, poliklinika okap 8–9 m a hřeben asi 13 m. Výšky a barvy jsou odhady z referenčních fotografií, nikoli
-zaměřené hodnoty.
+12 m a hřeben 17 m, poliklinika okap 8–9 m a hřeben asi 13 m. Památník
+padlým (Husovo nám. 472) má okap asi 8,5 m, hřeben 11 m a věžičku s
+makovicemi kolem 14 m. Výšky a barvy jsou odhady z referenčních fotografií,
+nikoli zaměřené hodnoty.

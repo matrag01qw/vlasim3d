@@ -76,3 +76,10 @@ dům s pilastry a obloukovým vchodem na západě a vyšší funkcionalistická 
 s vykonzolovaným patrem (`elevated`), oblým nárožím (`rounded`), pásovými
 okny a štítem na západním konci. Střechy vycházejí z ortofota ČÚZK; severní
 průčelí na fotografiích není a je doplněné odhadem.
+
+**Památník padlým**, Husovo nám. 472 (OSM `way/263661053`): dvě valbová
+křídla do L, na jihovýchodním čele nápis (`sign`) a pamětní desky (`slabs`),
+ve vnitřním koutě zaoblený portikus s terasou a schody (`rounded.steps`) a
+osmiboká věžička se dveřmi na terasu, kulatými okénky (`openings`) a dvěma
+makovicemi (`finialSpacing`). Okna na odvrácených stranách jsou doplněná
+odhadem.

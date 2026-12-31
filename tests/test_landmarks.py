@@ -16,6 +16,7 @@ HUS_BUILDING_ID = "way/263664706"
 BLANIK_BUILDING_ID = "way/263661151"
 DORMITORY_BUILDING_ID = "way/263660824"
 CLINIC_BUILDING_ID = "way/263663237"
+MEMORIAL_BUILDING_ID = "way/263661053"
 
 
 class LandmarkLayoutTestCase(unittest.TestCase):
@@ -352,6 +353,23 @@ class ClinicLandmarkLayoutTests(LandmarkLayoutTestCase):
 
     def test_model_matches_the_osm_footprint(self):
         self.assertEqual(self.landmark["hideBuildingIds"], [CLINIC_BUILDING_ID])
+        outline = self.replaced_outline()
+        self.assertAlmostEqual(self.anchor[0], outline.centroid.x, delta=0.1)
+        self.assertAlmostEqual(self.anchor[1], outline.centroid.y, delta=0.1)
+        model = unary_union([
+            self.footprint(component)
+            for component in self.landmark["components"]
+        ])
+        self.assertGreaterEqual(
+            outline.intersection(model).area / outline.union(model).area, 0.93
+        )
+
+
+class MemorialHouseLandmarkLayoutTests(LandmarkLayoutTestCase):
+    LANDMARK_ID = "pamatnik-padlym"
+
+    def test_model_matches_the_osm_footprint(self):
+        self.assertEqual(self.landmark["hideBuildingIds"], [MEMORIAL_BUILDING_ID])
         outline = self.replaced_outline()
         self.assertAlmostEqual(self.anchor[0], outline.centroid.x, delta=0.1)
         self.assertAlmostEqual(self.anchor[1], outline.centroid.y, delta=0.1)
