@@ -43,6 +43,18 @@ Fáze 0 a implementační prototyp fáze 1a jsou hotové. Scéna načítá vygen
 data z `public/data/prototype/`; prototyp zatím není modelem celého města.
 Stav a zbývající práci sleduje [plán vývoje](docs/02-plan-vyvoje.md).
 
+## Ovládání
+
+| Akce | Myš | Klávesnice |
+|---|---|---|
+| Otáčení | tažení levým tlačítkem | – |
+| Posun po mapě | tažení pravým tlačítkem | W A S D nebo šipky |
+| Nahoru / dolů | Shift + kolečko | E / Q |
+| Přiblížení | kolečko | – |
+
+Na dotykové obrazovce se jedním prstem otáčí a dvěma posouvá po mapě
+a přibližuje.
+
 ## Vývoj a nasazení
 
 ```

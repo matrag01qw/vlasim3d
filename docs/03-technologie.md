@@ -124,6 +124,7 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 ```
 ┌─────────────────────────────────────────────┐
 │ src/main.ts             – renderer, kamera, načtení prototypu │
+│ src/navigation.ts       – vodorovný a svislý posun kamery     │
 │ src/layers/terrain.ts   – mesh terénu + ortofoto textura     │
 │ src/layers/buildings.ts – OSM obrysy, výšky, střechy, barvy   │
 │ src/layers/landmarks.ts – parametrické modely dominant       │

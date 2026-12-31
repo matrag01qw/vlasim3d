@@ -8,10 +8,15 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1e33; }
       #app { width: 100%; height: 100%; }
       #info { position: fixed; top: 8px; left: 8px; color: #fff; font: 13px/1.4 system-ui, sans-serif; opacity: .8; }
+      #help { position: fixed; right: 12px; bottom: 12px; padding: 8px 10px; background: rgba(20,30,20,.82); color: #fff; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; }
     </style>
   </head>
   <body>
     <div id="app"></div>
+    <div id="help">
+      Levé tlačítko: otáčení · pravé: posun po mapě · kolečko: přiblížení<br />
+      WASD / šipky: posun po mapě · E / Q nebo Shift + kolečko: nahoru / dolů
+    </div>
     <div id="info">Vlašim 3D – prototyp fáze 1a: terén, budovy, ortofoto a model zámku.</div>
     <script type="module" src="/src/main.ts"></script>
   </body>

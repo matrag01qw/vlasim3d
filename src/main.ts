@@ -4,6 +4,7 @@ import type { LocalOrigin } from './geo/coords';
 import { TerrainLayer, type TerrainData } from './layers/terrain';
 import { BuildingsLayer, type BuildingGeoJson } from './layers/buildings';
 import { LandmarksLayer, type LandmarkData } from './layers/landmarks';
+import { createNavigation } from './navigation';
 
 /**
  * Prototyp fáze 1a: DMR 5G terén, OSM budovy, ortofoto a parametrické dominanty.
@@ -38,6 +39,14 @@ controls.target.set(0, 20, 0);
 controls.maxPolarAngle = Math.PI / 2 - 0.02; // nedívát se pod terén
 controls.enableDamping = true;
 controls.update();
+
+let groundTerrain: TerrainLayer | undefined;
+const navigate = createNavigation(
+  camera,
+  controls,
+  appElement,
+  (x, z) => groundTerrain?.heightAt(x, z) ?? 0,
+);
 
 // --- světlo -------------------------------------------------------------------
 const hemi = new THREE.HemisphereLight(0xbfd8ff, 0x5a4d3a, 0.9);
@@ -100,6 +109,7 @@ async function loadPrototype(): Promise<void> {
     }
     scene.add(terrain.mesh);
     scene.remove(grid);
+    groundTerrain = terrain;
 
     const landmarks = new LandmarksLayer(
       landmarksData,
@@ -140,8 +150,11 @@ async function loadPrototype(): Promise<void> {
 void loadPrototype();
 
 // --- smyčka --------------------------------------------------------------------
+const clock = new THREE.Clock();
 renderer.setAnimationLoop(() => {
   controls.update();
+  // Po uspání panelu nesmí první snímek kameru odhodit daleko.
+  navigate(Math.min(clock.getDelta(), 0.1));
   renderer.render(scene, camera);
 });
 
