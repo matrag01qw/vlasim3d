@@ -33,7 +33,7 @@ class LandmarkLayoutTestCase(unittest.TestCase):
         cls.landmark = next(
             landmark
             for landmark in json.loads(
-                (DATA / "landmarks.json").read_text(encoding="utf-8")
+                (DATA.parent / "landmarks.json").read_text(encoding="utf-8")
             )["landmarks"]
             if landmark["id"] == cls.LANDMARK_ID
         )

@@ -6,6 +6,10 @@ nahrazovat skutečné rozmístění částí symetrickým nebo pravidelným mode
 
 ## Doporučený postup
 
+Podklady každé dominanty zapsat do [zdrojů fotek](zdroje-fotek.md): soubor
+nebo odkaz, autora a licenci. Používat snímky pod volnou licencí a vlastní
+fotky.
+
 1. Připravit vedle sebe ortofoto s vyznačenými OSM půdorysy a šikmou
    referenční fotografii. Vyznačený půdorys je kontrola polohy a tvaru;
    fotografie ukazuje výšku, střechy a věže. Ortofoto pro kontrolu stahovat
@@ -36,7 +40,7 @@ nahrazovat skutečné rozmístění částí symetrickým nebo pravidelným mode
    přidávat detail.
 
 Pro zámek Vlašim je tento postup použit v
-`public/data/prototype/landmarks.json`: hlavní nádvoří obklopené třemi
+`public/data/landmarks.json`: hlavní nádvoří obklopené třemi
 třípodlažními křídly s rizalitem, zadní (jižní) nádvoří s pavilony uzavřené
 přízemním vnějším křídlem, nižší východní křídlo
 s vikýři, hodinová věž s bání a okrouhlá věž s kuželovou střechou. Test

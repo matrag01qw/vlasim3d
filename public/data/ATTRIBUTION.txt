@@ -1,0 +1,58 @@
+﻿Vlašim 3D – zdroje dat, licence a úpravy
+========================================
+
+Žádný z uvedených poskytovatelů projekt neschválil ani za něj neodpovídá.
+
+
+OpenStreetMap
+-------------
+© přispěvatelé OpenStreetMap
+Licence: Open Database License (ODbL) 1.0
+  https://www.openstreetmap.org/copyright
+  https://opendatacommons.org/licenses/odbl/1-0/
+Staženo: 2026-12-30 (Overpass API; střed výřezu přes Nominatim)
+
+Soubory:
+  prototype/buildings.geojson – výběr budov ve výřezu 500 × 500 m
+  landmarks.json              – ručně sestavené modely; polohy a půdorysy
+                                jsou odměřené z obrysů budov OSM
+
+Úpravy: převod WGS84 -> EPSG:5514 (S-JTSK), ořez, lokální souřadnice,
+výběr tagů, odhad barvy střechy z ortofota. Výšky a tvary střech doplňuje
+aplikace odhadem. Odvozená data z OSM (oba uvedené soubory) jsou dostupná
+pod licencí ODbL.
+
+
+ČÚZK – terén (DMR 5G)
+---------------------
+© Český úřad zeměměřický a katastrální (ČÚZK), https://www.cuzk.cz
+Produkt: Digitální model reliéfu 5. generace, mapové listy VLAS54, VLAS55, VLAS64
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.cs
+Staženo: 2026-12-30
+
+Soubor: prototype/terrain.json
+
+Úpravy: ořez na výřez, interpolace (lineární TIN) do mřížky 2 m,
+výšky relativně k nejnižšímu bodu výřezu.
+
+
+ČÚZK – ortofoto
+---------------
+© Český úřad zeměměřický a katastrální (ČÚZK), https://www.cuzk.cz
+Produkt: Ortofoto ČR (prohlížecí služba WMS)
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/deed.cs
+Staženo: 2026-12-30
+
+Soubor: prototype/orthophoto.jpg
+
+Úpravy: výřez, reprojekce do EPSG:5514 (cca 1 m/px), nové uložení do JPEG.
+Z ortofota jsou odhadnuté barvy střech v prototype/buildings.geojson.
+
+
+Modely dominant
+---------------
+landmarks.json obsahuje vlastní stylizované modely vytvořené pro tento
+projekt podle fotografií a ortofota. Aplikace žádné fotografie neobsahuje
+ani je nepoužívá jako textury. Fotografické podklady, jejich autory
+a licence uvádí
+https://github.com/matrag01qw/vlasim3d/blob/main/docs/zdroje-fotek.md

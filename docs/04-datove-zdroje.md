@@ -57,9 +57,9 @@ barvu střechy; kolmý snímek neposkytuje barvu fasády.
 
 **Atribuce:** při publikaci aplikace je potřeba uvést „© přispěvatelé
 OpenStreetMap, licence ODbL“ viditelně v UI a v souboru
-`/public/data/ATTRIBUTION.txt`. Tyto atribuce zatím nejsou v prototypu plně
-doplněné. Upravená data zdokumentovat; pokud je zpřístupníme ke stažení,
-pod licencí ODbL.
+`/public/data/ATTRIBUTION.txt`. Obojí je v prototypu doplněné (patička
+v `index.html`, spolu s atribucí ČÚZK). Upravená data dokumentovat
+v `ATTRIBUTION.txt`; zpřístupněná jsou pod licencí ODbL.
 
 ## 2. ČÚZK – terén a povrch (DMR 5G, DMP OK) – CC BY 4.0
 
@@ -112,7 +112,7 @@ výškový systém Bpv se zaznamenává v metadatech.
 - Hledání: `https://commons.wikimedia.org` – „Vlašim zámek“, „hrad Vlašim“,
   „kostel sv. Jiljí Vlašim“.
 - Pro každý použitý snímek evidovat: název souboru, autora, licenci, odkaz
-  → soubor `docs/zdroje-fotek.md` (tabulka).
+  → soubor [zdroje-fotek.md](zdroje-fotek.md) (tabulka).
 - Většina fotek bývá CC BY-SA 3.0/4.0 – při pouhém *napodobování vzhledu*
   (transformative work) stačí uvést inspiraci; při použití fotek jako textur
   postupovat podle licence (autor + nárok úprav).
@@ -120,12 +120,14 @@ výškový systém Bpv se zaznamenává v metadatech.
 ## Úložiště dat v repozitáři
 
 ```
-/public/data/prototype/
-  metadata.json            # bbox, EPSG:5514 počátek, azimut severu, zdroje a parametry
-  buildings.geojson        # OSM budovy a odhadované roofColor
-  terrain.json             # výšková mřížka DMR 5G
-  orthophoto.jpg           # ortofoto jako textura terénu
+/public/data/
+  ATTRIBUTION.txt          # zdroje, licence a úpravy dat
   landmarks.json           # ručně tvořené modely dominant (pipeline je negeneruje)
+  prototype/               # generováno pipeline
+    metadata.json          # bbox, EPSG:5514 počátek, azimut severu, zdroje a parametry
+    buildings.geojson      # OSM budovy a odhadované roofColor
+    terrain.json           # výšková mřížka DMR 5G
+    orthophoto.jpg         # ortofoto jako textura terénu
 ```
 
 Surová stažená data (`data/raw/phase1a/`) jsou mimo Git (`.gitignore`).

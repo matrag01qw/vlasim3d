@@ -13,6 +13,14 @@ export interface LocalOrigin {
   gridNorthRotationDeg: number | null;
 }
 
+/** Zeměpisný azimut (od skutečného severu) → azimut v síti EPSG:5514, tj. ve scéně. */
+export function geographicToGridAzimuth(
+  azimuthDeg: number,
+  origin: LocalOrigin,
+): number {
+  return (azimuthDeg + (origin.gridNorthRotationDeg ?? 0) + 360) % 360;
+}
+
 export function epsg5514ToLocal(
   point: EPSG5514Point,
   origin: LocalOrigin,

@@ -140,7 +140,8 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 │ tests/test_landmarks.py – kontrola půdorysů dominant vůči OSM │
 └─────────────────────────────────────────────┘
         ▲ načítá
-/public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg,landmarks.json}
+/public/data/landmarks.json   (ručně tvořené dominanty)
+/public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg}
         ▲ generuje Python pipeline (laspy, SciPy, PyProj, Rasterio, Shapely)
 /tools/phase1a.py
 ```

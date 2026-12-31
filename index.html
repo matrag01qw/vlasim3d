@@ -8,7 +8,9 @@
       html, body { margin: 0; height: 100%; overflow: hidden; background: #0b1e33; }
       #app { width: 100%; height: 100%; }
       #info { position: fixed; top: 8px; left: 8px; color: #fff; font: 13px/1.4 system-ui, sans-serif; opacity: .8; }
-      #help { position: fixed; right: 12px; bottom: 12px; padding: 8px 10px; background: rgba(20,30,20,.82); color: #fff; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; }
+      #help { position: fixed; right: 12px; bottom: 32px; padding: 8px 10px; background: rgba(20,30,20,.82); color: #fff; font: 12px/1.5 system-ui, sans-serif; pointer-events: none; }
+      #attribution { position: fixed; right: 0; bottom: 0; padding: 2px 8px; background: rgba(20,30,20,.82); color: #fff; font: 11px/1.6 system-ui, sans-serif; }
+      #attribution a { color: #cfe6ff; }
     </style>
   </head>
   <body>
@@ -18,6 +20,13 @@
       WASD / šipky: posun po mapě · E / Q nebo Shift + kolečko: nahoru / dolů
     </div>
     <div id="info">Vlašim 3D – prototyp fáze 1a: terén, budovy, ortofoto a modely dominant.</div>
+    <footer id="attribution">
+      © přispěvatelé <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>,
+      <a href="https://opendatacommons.org/licenses/odbl/1-0/" target="_blank" rel="noopener">ODbL</a> ·
+      © <a href="https://www.cuzk.cz" target="_blank" rel="noopener">ČÚZK</a>,
+      <a href="https://creativecommons.org/licenses/by/4.0/deed.cs" target="_blank" rel="noopener">CC BY 4.0</a>, upraveno ·
+      <a href="data/ATTRIBUTION.txt" target="_blank">zdroje a úpravy</a>
+    </footer>
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -16,8 +16,8 @@ viditelného pokroku).
 |---|---|---|
 | 0 | Rozhodnutí, skořápka, nasazení | hotovo |
 | 1a | Prototyp 500 × 500 m kolem zámku | hotovo |
-| 1b | Dluhy veřejné verze prototypu | **další krok** |
-| 2 | Celé město – základ (výkon, terén, ortofoto, budovy) | čeká |
+| 1b | Dluhy veřejné verze prototypu | hotovo, čeká na nasazení |
+| 2 | Celé město – základ (výkon, terén, ortofoto, budovy) | **další krok** |
 | 3 | Věrnost města – výšky budov a plošné vrstvy | čeká |
 | 4 | Interaktivita a UI | čeká |
 | 5 | Dominanty podle fotek | průběžně, 8 modelů hotovo |
@@ -76,27 +76,27 @@ sekce „První implementační krok“).
 
 Výšky budov a tvary střech zůstávají stylizovaným odhadem (viz fáze 3).
 
-## Fáze 1b – Dluhy veřejné verze prototypu (1–2 dny) ← další krok
+## Fáze 1b – Dluhy veřejné verze prototypu (1–2 dny)
 
 **Cíl:** veřejně nasazená verze splňuje licenční povinnosti a data jsou
 připravena na rozšíření bez přepisování ručně tvořeného obsahu.
 
-- [ ] Viditelná atribuce v UI: „© přispěvatelé OpenStreetMap, ODbL“ a
-      „© ČÚZK, CC BY 4.0, upraveno“ (stačí trvalý řádek / odkaz „O projektu“).
-      Aplikace je veřejná na GitHub Pages, atribuce je tedy povinná už teď.
-- [ ] `public/data/ATTRIBUTION.txt` se zdroji a popisem úprav dat.
-- [ ] `docs/zdroje-fotek.md`: pro každou z 8 dominant uvést předlohy
-      (soubor/odkaz, autor, licence; i vlastní nebo jiné než Commons fotky).
-- [ ] Azimut severu použít všude, kde vstupuje zeměpisný směr: OSM
-      `roof:direction` (v prototypu zatím žádná budova nemá), budoucí
-      kompas a poloha slunce. Azimuty v `landmarks.json` jsou síťové
-      (odměřené z půdorysů v EPSG:5514) a korekci nepotřebují.
-- [ ] Oddělit ručně tvořená data od generovaných: `landmarks.json` přesunout
-      z `public/data/prototype/` do sdíleného umístění (např.
-      `public/data/landmarks.json`), aby ho používal prototyp i celé město.
-- [ ] **Výstup:** nasazená verze s atribucí; evidence předloh dominant.
+- [x] Viditelná atribuce v UI: „© přispěvatelé OpenStreetMap, ODbL“ a
+      „© ČÚZK, CC BY 4.0, upraveno“ (patička v `index.html`).
+- [x] `public/data/ATTRIBUTION.txt` se zdroji a popisem úprav dat.
+- [x] [Zdroje fotek](zdroje-fotek.md): pro každou z 8 dominant podklady
+      (volně licencované snímky z Wikimedia Commons a vlastní fotky).
+- [x] Azimut severu: OSM `roof:direction` se převádí na síťový azimut
+      (`geographicToGridAzimuth`); v prototypu ho zatím žádná budova nemá.
+      Stejný převod použije budoucí kompas a poloha slunce. Azimuty
+      v `landmarks.json` jsou síťové (odměřené z půdorysů v EPSG:5514)
+      a korekci nepotřebují.
+- [x] Ručně tvořená data oddělena od generovaných:
+      `public/data/landmarks.json` používá prototyp i budoucí celé město.
+- [ ] **Výstup:** nasazená verze s atribucí (nasadí se pushem do `main`);
+      evidence předloh dominant (hotovo).
 
-## Fáze 2 – Celé město: základ (5–8 dní)
+## Fáze 2 – Celé město: základ (5–8 dní) ← další krok
 
 **Cíl:** celé město se stejnými vrstvami jako prototyp (terén, ortofoto,
 budovy, dominanty), plynule v prohlížeči. Obec Vlašim má v OSM asi

@@ -34,16 +34,19 @@ a [návod k přípravě dat](tools/README.md).
 
 - **Budovy, ulice a obchody:** © přispěvatelé [OpenStreetMap](https://www.openstreetmap.org/copyright), licence **ODbL**
 - **Výšky terénu, letecké snímky a adresy:** © [ČÚZK](https://www.cuzk.cz), licence **CC BY 4.0** (data jsou pro hru upravená)
-- **Reference pro dotvoření známých budov:** fotky z [Wikimedia Commons](https://commons.wikimedia.org) (atribuce dle konkrétního souboru)
+- **Reference pro dotvoření známých budov:** hlavně fotky z [Wikimedia Commons](https://commons.wikimedia.org); autoři a licence v [docs/zdroje-fotek.md](docs/zdroje-fotek.md)
 
+Atribuci zobrazuje patička aplikace a soubor
+[public/data/ATTRIBUTION.txt](public/data/ATTRIBUTION.txt).
 Podrobnosti ke zdrojům a jejich stažení: [docs/04-datove-zdroje.md](docs/04-datove-zdroje.md).
 
 ## Stav projektu
 
-Fáze 0 a implementační prototyp fáze 1a jsou hotové, v rámci fáze 5 vzniklo
-osm modelů dominant. Scéna načítá vygenerovaná data z `public/data/prototype/`;
-prototyp zatím není modelem celého města. Dalším krokem je doplnit atribuce
-do UI (fáze 1b) a pak rozšířit model na celé město (fáze 2).
+Fáze 0, implementační prototyp fáze 1a a dluhy veřejné verze (fáze 1b) jsou
+hotové, v rámci fáze 5 vzniklo osm modelů dominant. Scéna načítá vygenerovaná
+data z `public/data/prototype/` a modely dominant z
+`public/data/landmarks.json`; prototyp zatím není modelem celého města. Dalším
+krokem je rozšířit model na celé město (fáze 2).
 Stav a zbývající práci sleduje [plán vývoje](docs/02-plan-vyvoje.md).
 
 ## Ovládání
@@ -87,8 +90,8 @@ cesty k souborům v `public/` je proto potřeba skládat přes
 ```
 docs/            dokumentace: cíl, plán, technologie, datové zdroje, dominanty
 src/             klient three.js (main.ts, navigace, vrstvy terénu/budov/dominant)
-public/data/     zpracovaná data scény (prototype/: metadata, terén, budovy,
-                 ortofoto, landmarks.json)
+public/data/     data scény: landmarks.json, ATTRIBUTION.txt a generované
+                 prototype/ (metadata, terén, budovy, ortofoto)
 tools/           Python pipeline pro stažení a zpracování dat
 tests/           offline testy pipeline a modelů dominant
 data/raw/        stažená surová data (mimo Git)

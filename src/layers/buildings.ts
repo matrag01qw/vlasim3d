@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { geographicToGridAzimuth, type LocalOrigin } from '../geo/coords';
 import type { TerrainLayer } from './terrain';
 
 export interface GeoJsonFeature {
@@ -90,6 +91,8 @@ function createPitchedRoof(
     (sum, point) => [sum[0] + point[0] / points.length, sum[1] + point[1] / points.length],
     [0, 0],
   );
+  // `direction` je síťový azimut spádu střechy (OSM roof:direction), hřeben je
+  // na něj kolmý. Bez něj hřeben sleduje hlavní osu půdorysu.
   const axisAngle =
     direction === undefined
       ? (() => {
@@ -104,10 +107,7 @@ function createPitchedRoof(
           return 0.5 * Math.atan2(2 * covariance[1], covariance[0] - covariance[2]);
         })()
       : THREE.MathUtils.degToRad(direction);
-  let u: [number, number] =
-    direction === undefined
-      ? [Math.cos(axisAngle), Math.sin(axisAngle)]
-      : [Math.sin(axisAngle), -Math.cos(axisAngle)];
+  let u: [number, number] = [Math.cos(axisAngle), Math.sin(axisAngle)];
   let v: [number, number] = [-u[1], u[0]];
   const projectedBounds = (axis: [number, number]) => {
     const values = points.map(
@@ -119,7 +119,7 @@ function createPitchedRoof(
   let [minAcross, maxAcross] = projectedBounds(v);
   let length = maxAlong - minAlong;
   let width = maxAcross - minAcross;
-  if (width > length) {
+  if (direction === undefined && width > length) {
     const oldU = u;
     u = v;
     v = [-oldU[0], -oldU[1]];
@@ -201,6 +201,7 @@ export class BuildingsLayer {
     data: BuildingGeoJson,
     terrain: TerrainLayer | null,
     hiddenBuildingIds: ReadonlySet<string> = new Set(),
+    origin?: LocalOrigin,
   ) {
     data.features.forEach((feature) => {
       const id = feature.properties?.id;
@@ -268,13 +269,18 @@ export class BuildingsLayer {
           numericValue(properties['roof:height']) ??
           ((numericValue(properties['roof:levels']) ?? 0) * 3 ||
             (shapeName === 'flat' ? 0 : 2));
+        const taggedDirection = roofDirection(properties['roof:direction']);
+        const gridDirection =
+          taggedDirection === undefined || !origin
+            ? taggedDirection
+            : geographicToGridAzimuth(taggedDirection, origin);
         const roof =
           polygon.length === 1
             ? createPitchedRoof(
                 ringValues(outer),
                 normalizedShape,
                 Math.min(roofHeight, totalHeight * 0.6),
-                roofDirection(properties['roof:direction']),
+                gridDirection,
               )
             : undefined;
         const actualRoofHeight = roof

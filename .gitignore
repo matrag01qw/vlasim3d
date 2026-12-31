@@ -1,6 +1,7 @@
 node_modules/
 dist/
 data/raw/
+/temp/
 .venv/
 __pycache__/
 *.py[cod]

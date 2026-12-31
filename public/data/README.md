@@ -1,6 +1,13 @@
 # Zpracovaná data pro scénu
 
-`prototype/` je výstup vertikálního prototypu fáze 1a:
+- `ATTRIBUTION.txt` – zdroje, licence a popis úprav dat (je veřejně dostupný
+  i z aplikace),
+- `landmarks.json` – ručně tvořené modely dominant (viz níže), sdílené všemi
+  výřezy; pipeline je negeneruje ani nepřepisuje,
+- `prototype/` – generovaný výstup vertikálního prototypu fáze 1a.
+
+## `prototype/`
+
 
 - `metadata.json` – střed, EPSG:5514 počátek, azimut zeměpisného severu
   v síti (`origin.gridNorthRotationDeg`), zdroje a ověřovací stav,
@@ -12,20 +19,23 @@
   sytý odstín z barvy střechy.
 - `terrain.json` – pravidelná DMR 5G mřížka lokálních výšek,
 - `orthophoto.jpg` – ortofoto reprojektované na výřez terénu.
-- `landmarks.json` – ručně sestavené dominanty. Kotva je v EPSG:5514 a
-  díly `components` (křídla zadaná osou `from`/`to` a šířkou, volitelně
-  s průjezdem `passage` na obou čelech, polygonálním závěrem `apse` na
-  konci `to` nebo stupňovitým štítem `steppedGable`, barevnými pásy `trims`,
-  portikem s balkonem `portico`, nápisem `sign`, tenkými kvádry `slabs`
-  (lizény, stříšky, kolektory), jedním zaobleným nárožím `rounded`,
-  vykonzolovaným patrem `elevated` a šambránami oken
-  `frameColor`/`frameWidth`; mnohoboké věže s patry
-  a střechou `cone`, `bell`, `pyramid` nebo `crenellated`, případně s lucernou,
-  cibulkou `capShape: "onion"`, dvěma makovicemi `finialSpacing` nebo
-  jednotlivými dveřmi a okny `openings`) jsou v metrech od kotvy jako
-  [na východ, na sever]. Nahrazené OSM budovy (`hideBuildingIds`) se skryjí,
-  aby se model neduplikoval. Postup a kontrola jsou v
-  [05 – Modelování dominant](../../docs/05-modelovani-dominant.md).
+
+## `landmarks.json`
+
+Ručně sestavené dominanty. Kotva je v EPSG:5514 a díly `components` (křídla
+zadaná osou `from`/`to` a šířkou, volitelně s průjezdem `passage` na obou
+čelech, polygonálním závěrem `apse` na konci `to` nebo stupňovitým štítem
+`steppedGable`, barevnými pásy `trims`, portikem s balkonem `portico`, nápisem
+`sign`, tenkými kvádry `slabs` (lizény, stříšky, kolektory), jedním zaobleným
+nárožím `rounded`, vykonzolovaným patrem `elevated` a šambránami oken
+`frameColor`/`frameWidth`; mnohoboké věže s patry a střechou `cone`, `bell`,
+`pyramid` nebo `crenellated`, případně s lucernou, cibulkou
+`capShape: "onion"`, dvěma makovicemi `finialSpacing` nebo jednotlivými dveřmi
+a okny `openings`) jsou v metrech od kotvy jako [na východ, na sever].
+Nahrazené OSM budovy (`hideBuildingIds`) se skryjí, aby se model neduplikoval.
+Postup a kontrola jsou v
+[05 – Modelování dominant](../../docs/05-modelovani-dominant.md), předlohy
+v [zdrojích fotek](../../docs/zdroje-fotek.md).
 
 Zámecká křídla mají odhadem 13–13,5 m k okapu (3 podlaží) a valbové střechy
 se sklonem 45°, východní křídla 2 podlaží, vnější jižní křídlo zadního nádvoří

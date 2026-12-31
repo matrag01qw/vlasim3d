@@ -65,7 +65,7 @@ async function loadPrototype(): Promise<void> {
   const baseUrl = `${import.meta.env.BASE_URL}data/prototype/`;
   const status = document.createElement('div');
   status.style.cssText =
-    'position:fixed;left:12px;bottom:12px;padding:8px 10px;background:rgba(20,30,20,.82);color:white;font:12px sans-serif;';
+    'position:fixed;left:12px;bottom:32px;padding:8px 10px;background:rgba(20,30,20,.82);color:white;font:12px sans-serif;';
   status.textContent = 'Načítám prototyp fáze 1a…';
   appElement.appendChild(status);
 
@@ -80,7 +80,8 @@ async function loadPrototype(): Promise<void> {
         fetch(`${baseUrl}metadata.json`),
         fetch(`${baseUrl}terrain.json`),
         fetch(`${baseUrl}buildings.geojson`),
-        fetch(`${baseUrl}landmarks.json`),
+        // Ručně tvořená data jsou mimo výstup pipeline, sdílí je všechny výřezy.
+        fetch(`${import.meta.env.BASE_URL}data/landmarks.json`),
       ]);
 
     if (
@@ -120,6 +121,7 @@ async function loadPrototype(): Promise<void> {
       buildingsData,
       terrain,
       landmarks.hiddenBuildingIds,
+      metadata.origin,
     );
     scene.add(buildings.group);
     scene.add(landmarks.group);
