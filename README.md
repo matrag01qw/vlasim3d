@@ -9,8 +9,9 @@ s AI asistentem).
 Aktuální prototyp fáze 1a pokrývá výřez 500 × 500 m kolem zámku: DMR 5G
 terén, budovy OpenStreetMap a ortofoto ČÚZK. Budovy jsou stylizované 3D
 objekty s odhadovanou výškou, barvou střechy odvozenou z ortofota a
-zjednodušeným tvarem střechy. Celoměstská data, cesty, POI, vyhledávání a
-detailní modely dominant jsou plánované další kroky.
+zjednodušeným tvarem střechy. Osm dominant (zámek, Vlašimská brána, kostel
+sv. Jiljí, Husův sbor, KD Blaník a další) je ručně modelováno podle fotografií.
+Celoměstská data, cesty, POI a vyhledávání jsou plánované další kroky.
 
 ## Cíl
 
@@ -39,8 +40,10 @@ Podrobnosti ke zdrojům a jejich stažení: [docs/04-datove-zdroje.md](docs/04-d
 
 ## Stav projektu
 
-Fáze 0 a implementační prototyp fáze 1a jsou hotové. Scéna načítá vygenerovaná
-data z `public/data/prototype/`; prototyp zatím není modelem celého města.
+Fáze 0 a implementační prototyp fáze 1a jsou hotové, v rámci fáze 5 vzniklo
+osm modelů dominant. Scéna načítá vygenerovaná data z `public/data/prototype/`;
+prototyp zatím není modelem celého města. Dalším krokem je doplnit atribuce
+do UI (fáze 1b) a pak rozšířit model na celé město (fáze 2).
 Stav a zbývající práci sleduje [plán vývoje](docs/02-plan-vyvoje.md).
 
 ## Ovládání
@@ -82,5 +85,13 @@ cesty k souborům v `public/` je proto potřeba skládat přes
 ## Struktura
 
 ```
-docs/    dokumentace: cíl, plán, technologie, datové zdroje
+docs/            dokumentace: cíl, plán, technologie, datové zdroje, dominanty
+src/             klient three.js (main.ts, navigace, vrstvy terénu/budov/dominant)
+public/data/     zpracovaná data scény (prototype/: metadata, terén, budovy,
+                 ortofoto, landmarks.json)
+tools/           Python pipeline pro stažení a zpracování dat
+tests/           offline testy pipeline a modelů dominant
+data/raw/        stažená surová data (mimo Git)
 ```
+
+Testy: `.\.venv\Scripts\python -m unittest discover -s tests`

@@ -43,7 +43,7 @@ Vše je připraveno tak, aby pipeline šel spustit opakovaně (obnova dat).
 - Hranice obce: přes Nominatim (`https://nominatim.openstreetmap.org`) –
   respektujte usage policy (User-Agent, 1 req/s).
 
-**Zpracování:** viz Fáze 1 plánu. Výsledkem `buildings.geojson`, `roads.geojson`,
+**Zpracování:** viz fáze 2 a 3 plánu. Výsledkem `buildings.geojson`, `roads.geojson`,
 `poi.geojson`, `water.geojson`, `green.geojson` v lokálních souřadnicích.
 
 **Implementováno pro prototyp 1a:** `tools/phase1a.py` stáhne přes Overpass
@@ -121,10 +121,11 @@ výškový systém Bpv se zaznamenává v metadatech.
 
 ```
 /public/data/prototype/
-  metadata.json            # bbox, EPSG:5514 počátek, zdroje a parametry
+  metadata.json            # bbox, EPSG:5514 počátek, azimut severu, zdroje a parametry
   buildings.geojson        # OSM budovy a odhadované roofColor
   terrain.json             # výšková mřížka DMR 5G
   orthophoto.jpg           # ortofoto jako textura terénu
+  landmarks.json           # ručně tvořené modely dominant (pipeline je negeneruje)
 ```
 
 Surová stažená data (`data/raw/phase1a/`) jsou mimo Git (`.gitignore`).

@@ -60,6 +60,24 @@ class AtomSheetSelectionTests(unittest.TestCase):
         )
 
 
+class GridNorthTests(unittest.TestCase):
+    def test_true_north_azimuth_matches_a_projected_meridian(self):
+        latitude, longitude = 49.707, 14.896
+        to_5514 = phase1a.Transformer.from_crs(
+            "EPSG:4326", "EPSG:5514", always_xy=True
+        )
+        start = to_5514.transform(longitude, latitude)
+        north = to_5514.transform(longitude, latitude + 0.01)
+        expected = np.degrees(
+            np.arctan2(north[0] - start[0], north[1] - start[1])
+        )
+
+        azimuth = phase1a.true_north_azimuth(latitude, longitude)
+
+        self.assertAlmostEqual(azimuth, expected, delta=0.01)
+        self.assertGreater(azimuth, 7)
+
+
 class LocalDataProcessingTests(unittest.TestCase):
     def test_requests_orthophoto_bbox_in_wms_111_longitude_latitude_order(self):
         with tempfile.TemporaryDirectory() as directory:

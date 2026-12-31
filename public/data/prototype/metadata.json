@@ -6,7 +6,7 @@
     "e": -714629.9321502266,
     "n": -1089495.7588147274,
     "z": 0,
-    "gridNorthRotationDeg": null
+    "gridNorthRotationDeg": 7.47
   },
   "wgs84Center": {
     "lat": 49.7069839,
@@ -41,8 +41,8 @@
     "interpolation": "linear TIN interpolation from DMR 5G points"
   },
   "verification": {
-    "gridNorthRotationDeg": null,
-    "layerAlignment": "not yet verified against imagery"
+    "gridNorthRotationDeg": "azimuth of true north in the EPSG:5514 grid (meridian convergence, PROJ)",
+    "layerAlignment": "OSM footprints checked against the orthophoto in plan view"
   },
   "buildingCount": 245
 }

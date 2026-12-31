@@ -19,7 +19,7 @@ import laspy
 import numpy as np
 import rasterio
 import shapely
-from pyproj import Transformer
+from pyproj import Proj, Transformer
 from rasterio.enums import Resampling
 from rasterio.features import geometry_mask
 from rasterio.io import MemoryFile
@@ -144,6 +144,12 @@ def geocode(place: str) -> tuple[float, float]:
     if not result:
         raise RuntimeError(f"Nominatim nenašel místo „{place}“.")
     return float(result[0]["lat"]), float(result[0]["lon"])
+
+
+def true_north_azimuth(latitude: float, longitude: float) -> float:
+    """Azimut zeměpisného severu v síti EPSG:5514 (stupně, kladně na východ)."""
+    factors = Proj("EPSG:5514").get_factors(longitude, latitude)
+    return round(-factors.meridian_convergence, 3)
 
 
 def projected_bbox(
@@ -716,6 +722,7 @@ def main() -> int:
         f"{bbox_5514['east']:.2f}, {bbox_5514['north']:.2f}"
     )
 
+    north_azimuth = true_north_azimuth(latitude, longitude)
     metadata = {
         "phase": "1a",
         "epsg": 5514,
@@ -724,7 +731,7 @@ def main() -> int:
             "e": (bbox_5514["west"] + bbox_5514["east"]) / 2,
             "n": (bbox_5514["south"] + bbox_5514["north"]) / 2,
             "z": 0,
-            "gridNorthRotationDeg": None,
+            "gridNorthRotationDeg": north_azimuth,
         },
         "wgs84Center": {"lat": latitude, "lon": longitude},
         "bboxLocalMeters": {
@@ -746,8 +753,13 @@ def main() -> int:
             "interpolation": "linear TIN interpolation from DMR 5G points",
         },
         "verification": {
-            "gridNorthRotationDeg": None,
-            "layerAlignment": "not yet verified against imagery",
+            "gridNorthRotationDeg": (
+                "azimuth of true north in the EPSG:5514 grid "
+                "(meridian convergence, PROJ)"
+            ),
+            "layerAlignment": (
+                "OSM footprints checked against the orthophoto in plan view"
+            ),
         },
     }
     (RAW / "bounds-wgs84.json").write_text(

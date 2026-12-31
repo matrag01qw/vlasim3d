@@ -9,6 +9,7 @@ export interface LocalOrigin {
   e: number;
   n: number;
   z: number;
+  /** Azimut zeměpisného severu v síti EPSG:5514 ve stupních, kladně na východ. */
   gridNorthRotationDeg: number | null;
 }
 

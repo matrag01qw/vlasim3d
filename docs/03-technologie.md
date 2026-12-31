@@ -60,9 +60,12 @@ Rozhodnutí:
    výřezu. V datech budov X = E − E₀ a lokální Z = −(N − N₀); ve scéně
    Three.js je výška osa Y. Terénní výšky jsou relativní k minimu DEM (`baseZ`).
    Měřítko je 1:1.
-3. **Orientace:** rotace severu sítě zatím není v aplikaci kalibrována;
-   metadata prototypu mají `gridNorthRotationDeg: null`. Ověření zůstává
-   otevřeným úkolem.
+3. **Orientace:** osa −Z scény je síťový sever EPSG:5514, ne zeměpisný.
+   Ve Vlašimi je zeměpisný sever v síti pootočen o konvergenci poledníků
+   **7,47° na východ**; pipeline hodnotu počítá přes PROJ a zapisuje do
+   `origin.gridNorthRotationDeg`. Korekci potřebují jen zeměpisné azimuty
+   (OSM `roof:direction`, kompas, poloha slunce), ne půdorysy a ortofoto,
+   které jsou v EPSG:5514 nativně.
 4. Výškový systém: **Bpv** (Balt po vyrovnání); rozdíl vůči
    ETRS89/CDV není pro hru podstatný, ale uvést v metadata.
 
@@ -112,6 +115,9 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 
 - Unikátní půdorysy → **instancing se nehodí**; použít **sloučenou geometrii**
   per část města (`BufferGeometryUtils.mergeGeometries`) nebo `BatchedMesh`.
+  Prototyp zatím vytváří pro každou budovu vlastní materiály a 1–3 meshe
+  (2–4 draw cally); pro 245 budov to stačí, pro ~4 600 budov celé obce ne.
+  Sloučení je proto prvním úkolem fáze 2.
 - Klik na budovu (info panel): do vertex atributu uložit `buildingId` a při
   raycastu ho číst z trefeného vrcholu; u `BatchedMesh` je picking snazší.
 - Extruzi obrysů necháváme **na klientovi** (`buildings.ts`): pro toto město
@@ -131,6 +137,7 @@ až když měření (`renderer.info`, Chrome performance) ukáže potřebu.
 │ src/geo/coords.ts       – pomocný převod EPSG:5514 → ROS       │
 │ tools/phase1a.py        – stažení a zpracování dat prototypu   │
 │ tests/test_phase1a.py   – offline testy datové pipeline       │
+│ tests/test_landmarks.py – kontrola půdorysů dominant vůči OSM │
 └─────────────────────────────────────────────┘
         ▲ načítá
 /public/data/prototype/{metadata.json,buildings.geojson,terrain.json,orthophoto.jpg,landmarks.json}
@@ -171,12 +178,13 @@ kolem hradu/zámku:
 - výřez OSM budov (včetně multipolygon relací!) → extruse,
 - výřez ortofota → textura terénu a pomocný odhad barev střech,
 - vše v EPSG:5514 → lokální ROS; půdorysy a ortofoto ověřit v půdorysném
-  pohledu. Orientace severu a přesné výšky zůstávají k ověření.
+  pohledu.
 
 Prototyp je implementovaný a spustitelný přes `npm run dev`; příprava dat je
 popsaná v `tools/README.md`. Půdorysy se shodují s ortofotem v půdorysném
-pohledu. Kalibrace severu, přesné výšky a realistické střechy zůstávají
-omezeními; rozšíření na celé město a další vrstvy jsou plánované.
+pohledu a orientace severu je určena konvergencí poledníků. Přesné výšky
+a realistické střechy zůstávají omezeními; rozšíření na celé město a další
+vrstvy jsou plánované.
 
 ## Odkazy na reference
 

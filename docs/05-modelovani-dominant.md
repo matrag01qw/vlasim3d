@@ -45,7 +45,9 @@ nahrazených OSM půdorysech a model je pokrývá, polohu obou věží a že
 hodinová věž převyšuje střechy. Test nenahrazuje obrazovou kontrolu z bodu
 6; předloha má přednost před estetickou symetrií modelu.
 
-Stejně je zpracována **Vlašimská brána** (OSM `way/263664879`): osa průjezdu
+Stejně je zpracována **Vlašimská brána** (OSM `way/263664879`). Všechny
+azimuty v tomto dokumentu i v `landmarks.json` jsou síťové (EPSG:5514,
+odměřené z půdorysů); zeměpisný azimut je o 7,47° menší. Osa průjezdu
 vede podle obrysu a cesty na ortofotu (azimut ≈ 114,5°), přízemí s lomeným
 průjezdem, patro a čtyři okrouhlé věžičky s cimbuřím v rozích patra. Polohy
 věžiček odpovídají jejich střechám na ortofotu po odečtení náklonu.

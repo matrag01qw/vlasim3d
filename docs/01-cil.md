@@ -21,8 +21,9 @@ Cílem je model, který:
   den/noc nebo jiné vizuální módy, později např. režim „průvodce městem“.
 
 **Aktuální stav:** implementovaný prototyp fáze 1a pokrývá výřez 500 × 500 m
-kolem zámku. Obsahuje DMR 5G, OSM budovy a ortofoto; jejich rozšíření na celé
-město a další funkce zůstávají cílem, nikoli hotovou součástí prototypu.
+kolem zámku. Obsahuje DMR 5G, OSM budovy, ortofoto a osm ručně modelovaných
+dominant; rozšíření na celé město a další funkce zůstávají cílem, nikoli
+hotovou součástí prototypu.
 
 ## Datové zdroje a licence
 
